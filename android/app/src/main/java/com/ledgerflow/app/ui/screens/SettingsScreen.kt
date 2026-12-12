@@ -464,18 +464,20 @@ fun SettingsScreen(
                     checked = vault.showWidgetsOnLockScreen,
                     onCheckedChange = { vm.setShowWidgetsOnLockScreen(it) },
                 )
-                RowDivider()
-                var usageCountOn by remember { mutableStateOf(UsageCount.isEnabled(context)) }
-                SwitchRow(
-                    icon = Icons.Outlined.BarChart,
-                    title = tr("Share anonymous usage count"),
-                    subtitle = tr("Once a day: app version, language and Android version, with a random id. Never your money or records."),
-                    checked = usageCountOn,
-                    onCheckedChange = {
-                        UsageCount.setEnabled(context, it)
-                        usageCountOn = it
-                    },
-                )
+                if (com.ledgerflow.app.BuildConfig.USAGE_COUNT_ALLOWED) {
+                    RowDivider()
+                    var usageCountOn by remember { mutableStateOf(UsageCount.isEnabled(context)) }
+                    SwitchRow(
+                        icon = Icons.Outlined.BarChart,
+                        title = tr("Share anonymous usage count"),
+                        subtitle = tr("Once a day: app version, language and Android version, with a random id. Never your money or records."),
+                        checked = usageCountOn,
+                        onCheckedChange = {
+                            UsageCount.setEnabled(context, it)
+                            usageCountOn = it
+                        },
+                    )
+                }
                 if (AdMobGate.offersPrivacyChoices(context)) {
                     RowDivider()
                     ActionRow(

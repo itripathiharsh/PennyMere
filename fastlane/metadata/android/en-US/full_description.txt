@@ -1,0 +1,31 @@
+Know where every rupee goes, before it's gone.
+
+PennyMere is a free money tracker for Android that catches your UPI payments, warns you before bills, and works offline. No bank login. No SMS access. No account to create. Your money stays on your phone.
+
+WHY PENNYMERE
+Most money apps want your bank login or your SMS. PennyMere needs neither. It keeps your money on your phone, notices the payments you make, and asks you once before saving them.
+
+• Catches your payments. Pay with any UPI app and PennyMere picks it up from the payment alert, suggests a category, and waits for one tap to confirm.
+• Warns you before it's too late. Card bills, EMIs, premiums, subscriptions and SIPs, with reminders before they're due.
+• Shows where your month is heading. A forecast of your balance after the bills, so you know early if it's going to be tight.
+• Finds repeating charges. Subscriptions and SIPs are spotted for you, with an offer to remind you before the next one.
+• Splits bills. Split with friends, then pay or ask for money through your UPI app or a QR code.
+• Shopping lists with voice. Say "2 kg atta and a bread" and it's on the list. Turn the list into an expense when you're done.
+• Budgets and challenges. Set limits per category and take on spending challenges.
+• Widgets. Check your balance and add an expense from the home screen.
+• English and Hindi. Reminders can speak Hinglish, Hindi or English, with a sense of humour or plain.
+
+PRIVATE BY DESIGN
+• No bank login. PennyMere never asks for bank passwords or connects to your bank.
+• No SMS access. Payment detection reads payment alerts on the phone only, and only if you turn it on.
+• Works offline. Everything works without internet.
+• Your backups, your folder. Automatic copies go to a folder you pick, with an optional password.
+• App lock. Fingerprint or PIN, and one tap to hide amounts when someone's looking.
+• Anonymous usage count (optional, off in one tap): once a day the app sends only its version, language and Android version with a random id. Never your name, email, money or records.
+
+FREE FOREVER
+PennyMere is 100% free with no paywalls, no Pro tier and no limits on accounts, budgets or exports. Open-source under the GNU GPL v3 — you can inspect, fork and build it yourself.
+
+Help and feedback: email harsh.tripathi.cs@gmail.com, or use Settings → Help & feedback inside the app. New versions arrive inside the app: you'll be asked before anything installs.
+
+Requires Android 8.0 or newer.

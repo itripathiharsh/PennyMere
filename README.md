@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version" src="https://img.shields.io/github/v/release/itripathiharsh/LedgerFlow?label=version&color=02595A">
+  <img alt="Version" src="https://img.shields.io/github/v/release/itripathiharsh/PennyMere?label=version&color=02595A">
   <img alt="Android 8.0+" src="https://img.shields.io/badge/Android-8.0%2B-10B981">
   <img alt="Price: free" src="https://img.shields.io/badge/price-free-10B981">
   <img alt="Works offline" src="https://img.shields.io/badge/works-offline-02595A">
@@ -66,6 +66,13 @@ PennyMere is free, with no account to create. It needs Android 8.0 or newer.
 3. Open PennyMere. New versions arrive inside the app: you'll be asked before anything installs.
 
 Already using LedgerFlow? PennyMere is the same app with a new name. Update from inside the app and everything stays as it was.
+
+### Automatic updates via Obtainium
+
+If you prefer an open-source app updater instead of the built-in updater, add PennyMere to [Obtainium](https://obtainium.imranr.dev/):
+1. Open Obtainium → **Add App**.
+2. Paste `https://github.com/itripathiharsh/PennyMere` (App ID: `com.ledgerflow.app`).
+3. Tap **Add** — Obtainium will track GitHub Releases and notify you on new versions.
 
 <details>
 <summary>Release details and checksum</summary>

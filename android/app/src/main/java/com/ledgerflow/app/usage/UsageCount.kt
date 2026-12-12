@@ -41,7 +41,8 @@ object UsageCount {
 
     private fun prefs(context: Context) = context.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
 
-    fun isEnabled(context: Context): Boolean = prefs(context).getBoolean(KEY_ENABLED, true)
+    fun isEnabled(context: Context): Boolean =
+        BuildConfig.USAGE_COUNT_ALLOWED && prefs(context).getBoolean(KEY_ENABLED, true)
 
     fun setEnabled(context: Context, enabled: Boolean) {
         val edit = prefs(context).edit().putBoolean(KEY_ENABLED, enabled)
@@ -66,6 +67,7 @@ object UsageCount {
 
     /** Sends today's count if it is due. Safe to call on every app open; failures are retried next open. */
     suspend fun sendIfDue(context: Context) = withContext(Dispatchers.IO) {
+        if (!BuildConfig.USAGE_COUNT_ALLOWED) return@withContext
         val p = prefs(context)
         val today = LocalDate.now(zone).toString()
         val baseUrl = BuildConfig.SUPABASE_URL.trim().trimEnd('/')

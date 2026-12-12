@@ -36,11 +36,11 @@ android {
         val renderUrl = propOrDefault("RENDER_API_URL", "")
         val updateManifestUrl = propOrDefault(
             "UPDATE_MANIFEST_URL",
-            "https://github.com/itripathiharsh/LedgerFlow/releases/latest/download/update-manifest.json",
+            "https://github.com/itripathiharsh/PennyMere/releases/latest/download/update-manifest.json",
         )
         val fallbackManifestUrl = propOrDefault(
             "FALLBACK_UPDATE_MANIFEST_URL",
-            "https://raw.githubusercontent.com/itripathiharsh/LedgerFlow/main/update-manifest.json",
+            "https://raw.githubusercontent.com/itripathiharsh/PennyMere/main/update-manifest.json",
         )
         val expectedSigningCertSha256 = propOrDefault("EXPECTED_SIGNING_CERT_SHA256", "")
         val admobAppId = propOrDefault("ADMOB_APP_ID", "ca-app-pub-3940256099942544~3347511713")
@@ -95,11 +95,23 @@ android {
             dimension = "distribution"
             isDefault = true
             buildConfigField("boolean", "SELF_UPDATE", "true")
+            buildConfigField("boolean", "ADS_ENABLED", "true")
+            buildConfigField("boolean", "USAGE_COUNT_ALLOWED", "true")
         }
         create("playStore") {
             dimension = "distribution"
             // Google Play delivers updates itself and restricts apps that install packages.
             buildConfigField("boolean", "SELF_UPDATE", "false")
+            buildConfigField("boolean", "ADS_ENABLED", "true")
+            buildConfigField("boolean", "USAGE_COUNT_ALLOWED", "true")
+        }
+        create("fdroid") {
+            dimension = "distribution"
+            // F-Droid / IzzyOnDroid build: no ads, no proprietary Google ads SDK,
+            // no telemetry, and no self-updater (the store delivers updates itself).
+            buildConfigField("boolean", "SELF_UPDATE", "false")
+            buildConfigField("boolean", "ADS_ENABLED", "false")
+            buildConfigField("boolean", "USAGE_COUNT_ALLOWED", "false")
         }
     }
 
@@ -166,8 +178,13 @@ dependencies {
     implementation(libs.okhttp)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.kotlinx.coroutines.android)
-    implementation(libs.play.services.ads)
-    implementation(libs.user.messaging.platform)
+    // Google ads SDKs ship only with the direct/playStore flavours.
+    // The fdroid flavour uses a stub OnlineAdBanner (see src/fdroid/...) so
+    // F-Droid/IzzyOnDroid builds pull in zero proprietary ads/trackers.
+    "directImplementation"(libs.play.services.ads)
+    "directImplementation"(libs.user.messaging.platform)
+    "playStoreImplementation"(libs.play.services.ads)
+    "playStoreImplementation"(libs.user.messaging.platform)
     // QR codes for UPI payment requests.
     implementation(libs.zxing.core)
     // Reads the text of bank statement PDFs on the phone (Apache-2.0).

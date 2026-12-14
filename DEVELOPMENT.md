@@ -87,6 +87,9 @@ the id), and the Dev build never sends it. The table cannot be read with the pub
 the Supabase SQL editor:
 
 ```sql
+select * from growth_daily;                                        -- per day: visits, downloads, new and active users
+select * from growth_sources;                                      -- which links bring people (last 30 days)
+select * from growth_retention;                                    -- how many still use it after a week
 select * from app_usage_summary;                                  -- installs ever, active today / 7 days / 30 days
 select version_name, count(distinct install_id) from app_opens
   where day > current_date - 30 group by 1 order by 2 desc;       -- versions in use

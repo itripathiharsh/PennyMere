@@ -14,7 +14,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Menu
@@ -46,6 +48,9 @@ import com.ledgerflow.app.ui.theme.OnEmerald
 import com.ledgerflow.app.ui.theme.RoseOutflow
 import com.ledgerflow.app.ui.theme.SlateInk
 import com.ledgerflow.app.ui.theme.SlateTint
+import com.ledgerflow.app.ui.theme.EmeraldDark
+import com.ledgerflow.app.ui.theme.EmeraldSoft
+import com.ledgerflow.app.ui.theme.RoseSoft
 
 /*
  * The shared layout vocabulary. Spacing is in steps of four: 16dp from the screen edge and inside a
@@ -69,21 +74,22 @@ fun ScreenHeader(
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     Row(
-        modifier = modifier.fillMaxWidth().heightIn(min = 56.dp),
+        modifier = modifier.fillMaxWidth().heightIn(min = 64.dp).padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconButton(onClick = onNavigate) {
-            Icon(navigationIcon, contentDescription = navigationLabel, tint = SlateInk)
-        }
-        Column(modifier = Modifier.weight(1f).padding(start = 4.dp)) {
+        RoundIconButton(icon = navigationIcon, contentDescription = navigationLabel, onClick = onNavigate)
+        Column(modifier = Modifier.weight(1f).padding(start = 12.dp)) {
             Text(
                 title,
-                fontSize = 22.sp,
-                fontWeight = FontWeight.Bold,
+                fontSize = 24.sp,
+                fontWeight = FontWeight.ExtraBold,
+                letterSpacing = (-0.5).sp,
                 color = SlateInk,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.semantics { heading() },
             )
-            if (subtitle != null) Text(subtitle, fontSize = 12.sp, color = MutedSlate)
+            if (subtitle != null) Text(subtitle, fontSize = 13.sp, color = MutedSlate, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         actions()
     }
@@ -101,21 +107,24 @@ fun SectionCard(
 ) {
     CleanCard(modifier = modifier, padding = 0.dp, borderColor = borderColor) {
         Row(
-            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(start = 16.dp, end = 8.dp),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = 18.dp, end = 10.dp, top = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
                 title,
-                fontSize = 16.sp,
+                fontSize = 17.sp,
                 fontWeight = FontWeight.Bold,
+                letterSpacing = (-0.2).sp,
                 color = SlateInk,
                 modifier = Modifier.weight(1f).semantics { heading() },
             )
             if (actionText != null && onAction != null) {
-                TextButton(onClick = onAction) { Text(actionText, fontSize = 13.sp) }
+                TextButton(onClick = onAction) {
+                    Text(actionText, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = EmeraldPrimary)
+                }
             }
         }
-        Column(modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 14.dp), content = content)
+        Column(modifier = Modifier.padding(start = 18.dp, end = 18.dp, bottom = 16.dp), content = content)
     }
 }
 
@@ -130,10 +139,10 @@ fun SettingsGroup(
     Column(modifier = modifier.fillMaxWidth()) {
         Text(
             title,
-            fontSize = 13.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = MutedSlate,
-            modifier = Modifier.padding(start = 4.dp, bottom = 8.dp).semantics { heading() },
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Bold,
+            color = SlateInk,
+            modifier = Modifier.padding(start = 6.dp, bottom = 10.dp).semantics { heading() },
         )
         CleanCard(padding = 0.dp, content = content)
         if (footnote != null) {
@@ -150,16 +159,16 @@ fun SettingsGroup(
 /** The line between two rows of a group, inset to line up with their text. */
 @Composable
 fun RowDivider() {
-    HorizontalDivider(color = BorderSubtle, modifier = Modifier.padding(start = 64.dp))
+    HorizontalDivider(color = BorderSubtle.copy(alpha = 0.7f), modifier = Modifier.padding(start = 70.dp, end = 16.dp))
 }
 
 @Composable
 private fun RowIcon(icon: ImageVector, danger: Boolean) {
     Box(
-        modifier = Modifier.size(36.dp).clip(RoundedCornerShape(10.dp)).background(SlateTint),
+        modifier = Modifier.size(40.dp).clip(CircleShape).background(if (danger) RoseSoft else EmeraldSoft),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, contentDescription = null, tint = if (danger) RoseOutflow else SlateInk, modifier = Modifier.size(20.dp))
+        Icon(icon, contentDescription = null, tint = if (danger) RoseOutflow else EmeraldDark, modifier = Modifier.size(20.dp))
     }
 }
 
@@ -186,8 +195,8 @@ fun ActionRow(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-            .heightIn(min = 64.dp)
-            .padding(horizontal = 14.dp, vertical = 10.dp),
+            .heightIn(min = 66.dp)
+            .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
@@ -216,8 +225,8 @@ fun SwitchRow(
         modifier = Modifier
             .fillMaxWidth()
             .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
-            .heightIn(min = 64.dp)
-            .padding(horizontal = 14.dp, vertical = 10.dp),
+            .heightIn(min = 66.dp)
+            .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
@@ -264,8 +273,8 @@ fun PrimaryButton(
     Button(
         onClick = onClick,
         enabled = enabled,
-        modifier = modifier.fillMaxWidth().heightIn(min = 50.dp),
-        shape = RoundedCornerShape(14.dp),
+        modifier = modifier.fillMaxWidth().heightIn(min = 54.dp),
+        shape = RoundedCornerShape(percent = 50),
         colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary, contentColor = OnEmerald),
     ) {
         Text(text, fontSize = 15.sp, fontWeight = FontWeight.Bold)

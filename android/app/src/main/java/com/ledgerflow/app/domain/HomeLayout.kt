@@ -91,9 +91,10 @@ data class HomeLayout(
     companion object {
         val DEFAULT_CHARTS = listOf(HomeChart.WEEKLY_BARS)
 
+        // The hero card leads, then the accounts it adds up, then what needs attention.
         val DEFAULT_ORDER = listOf(
-            HomeSection.STORIES, HomeSection.ACCOUNTS, HomeSection.NET_WORTH, HomeSection.PENDING,
-            HomeSection.COMING_UP, HomeSection.MONTH, HomeSection.CHARTS, HomeSection.BUDGETS, HomeSection.GOALS, HomeSection.RECENT,
+            HomeSection.NET_WORTH, HomeSection.ACCOUNTS, HomeSection.STORIES, HomeSection.PENDING,
+            HomeSection.MONTH, HomeSection.COMING_UP, HomeSection.CHARTS, HomeSection.BUDGETS, HomeSection.GOALS, HomeSection.RECENT,
         )
 
         /** Reads what [encode] wrote; anything unreadable falls back to the default layout. */

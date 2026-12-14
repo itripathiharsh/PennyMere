@@ -56,6 +56,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
@@ -77,35 +79,48 @@ import com.ledgerflow.app.ui.theme.SurfaceCard
 import com.ledgerflow.app.ui.theme.AmberSoft
 import com.ledgerflow.app.ui.theme.AmberWarn
 
+/**
+ * The app's one card. Light themes float it on a soft shadow with no outline; dark themes, where a shadow
+ * cannot be seen, rely on the lighter surface alone. Pass [borderColor] only to call attention to a card.
+ */
 @Composable
 fun CleanCard(
     modifier: Modifier = Modifier,
     containerColor: Color = SurfaceCard,
-    borderColor: Color = BorderSubtle,
+    borderColor: Color = Color.Unspecified,
     padding: Dp = 16.dp,
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val shape = RoundedCornerShape(CardRadius)
+    val border = borderColor.takeIf { it != Color.Unspecified && it != BorderSubtle }?.let { BorderStroke(1.dp, it) }
+    val lifted = modifier.fillMaxWidth().softShadow(shape)
     if (onClick != null) {
-        Surface(
-            onClick = onClick,
-            modifier = modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(18.dp),
-            color = containerColor,
-            border = BorderStroke(1.dp, borderColor),
-        ) {
+        Surface(onClick = onClick, modifier = lifted, shape = shape, color = containerColor, border = border) {
             Column(modifier = Modifier.padding(padding), content = content)
         }
     } else {
-        Surface(
-            modifier = modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(18.dp),
-            color = containerColor,
-            border = BorderStroke(1.dp, borderColor),
-        ) {
+        Surface(modifier = lifted, shape = shape, color = containerColor, border = border) {
             Column(modifier = Modifier.padding(padding), content = content)
         }
     }
+}
+
+/** Corner radius shared by every card, so screens line up. */
+val CardRadius = 22.dp
+
+/** A wide, faint, green-tinted shadow under light-theme surfaces; nothing on dark themes. */
+@Composable
+fun Modifier.softShadow(shape: androidx.compose.ui.graphics.Shape, elevation: Dp = 14.dp): Modifier {
+    val palette = LedgerThemeColors
+    if (palette.isDark) return this
+    return this.shadow(
+        elevation = elevation,
+        shape = shape,
+        clip = false,
+        ambientColor = palette.cardShadow.copy(alpha = 0.10f),
+        spotColor = palette.cardShadow.copy(alpha = 0.16f),
+    )
 }
 
 @Composable
@@ -214,8 +229,8 @@ fun categoryIcon(iconKey: String): ImageVector = when (iconKey) {
 @Composable
 fun CategoryIconBadge(
     iconKey: String,
-    tintHex: String = "#059669",
-    size: Dp = 40.dp,
+    tintHex: String = "#0D6E50",
+    size: Dp = 42.dp,
 ) {
     val isDark = LedgerThemeColors.isDark
     val rawColor = runCatching { Color(tintHex.toColorInt()) }.getOrDefault(EmeraldPrimary)
@@ -227,15 +242,15 @@ fun CategoryIconBadge(
     Box(
         modifier = Modifier
             .size(size)
-            .clip(RoundedCornerShape(12.dp))
-            .background(color.copy(alpha = if (isDark) 0.22f else 0.12f)),
+            .clip(CircleShape)
+            .background(color.copy(alpha = if (isDark) 0.20f else 0.11f)),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             imageVector = categoryIcon(iconKey),
             contentDescription = null,
             tint = color,
-            modifier = Modifier.size(20.dp),
+            modifier = Modifier.size(size * 0.48f),
         )
     }
 }
@@ -254,8 +269,9 @@ fun SectionHeader(
         Text(
             text = title,
             color = SlateInk,
-            fontSize = 16.sp,
+            fontSize = 17.sp,
             fontWeight = FontWeight.Bold,
+            letterSpacing = (-0.2).sp,
         )
         if (actionText != null && onActionClick != null) {
             Surface(
@@ -278,9 +294,20 @@ private data class Quad<A, B, C, D>(val a: A, val b: B, val c: C, val d: D)
 
 @Composable
 fun EmptyPlaceholder(title: String, subtitle: String) {
-    CleanCard {
-        Text(text = title, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = SlateInk)
-        Spacer(Modifier.width(4.dp))
-        Text(text = subtitle, fontSize = 13.sp, color = MutedSlate, modifier = Modifier.padding(top = 4.dp))
+    CleanCard(padding = 24.dp) {
+        Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(
+                modifier = Modifier.size(52.dp).clip(CircleShape).background(EmeraldSoft),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(Icons.Outlined.AutoAwesome, contentDescription = null, tint = EmeraldDark, modifier = Modifier.size(24.dp))
+            }
+            Spacer(Modifier.size(12.dp))
+            Text(text = title, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = SlateInk, textAlign = TextAlign.Center)
+            Text(
+                text = subtitle, fontSize = 13.sp, color = MutedSlate, textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+        }
     }
 }

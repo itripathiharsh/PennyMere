@@ -32,7 +32,7 @@ import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilterChip
+import com.ledgerflow.app.ui.components.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -271,7 +271,6 @@ fun OnboardingScreen(
         Surface(
             shape = RoundedCornerShape(14.dp),
             color = SurfaceCard,
-            border = BorderStroke(1.dp, BorderSubtle),
         ) {
             Text(
                 text = tr("Everything works offline. Your records stay on this phone unless you sign in to cloud sync."),

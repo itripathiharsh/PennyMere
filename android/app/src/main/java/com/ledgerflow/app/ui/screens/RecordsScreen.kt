@@ -1,5 +1,12 @@
 package com.ledgerflow.app.ui.screens
 
+import com.ledgerflow.app.ui.components.StatTile
+import com.ledgerflow.app.ui.theme.SkySync
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.material.icons.outlined.SouthWest
+import androidx.compose.material.icons.outlined.NorthEast
+import androidx.compose.material.icons.outlined.Savings
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.ledgerflow.app.i18n.I18n
 import com.ledgerflow.app.i18n.tr
@@ -26,14 +33,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoFixHigh
 import androidx.compose.material.icons.outlined.Clear
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FilterChip
+import com.ledgerflow.app.ui.components.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -83,7 +89,6 @@ import com.ledgerflow.app.ui.theme.EmeraldPrimary
 import com.ledgerflow.app.ui.theme.EmeraldSoft
 import com.ledgerflow.app.ui.theme.MutedSlate
 import com.ledgerflow.app.ui.theme.RoseOutflow
-import com.ledgerflow.app.ui.theme.SkySync
 import com.ledgerflow.app.ui.theme.SlateInk
 import com.ledgerflow.app.ui.theme.SlateTint
 import com.ledgerflow.app.ui.theme.TabularStyle
@@ -211,15 +216,10 @@ fun RecordsScreen(
 
         // KPI Cashflow Strip
         item {
-            CleanCard(padding = 12.dp) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    KpiCol(tr("Income"), MoneyFormatter.formatMinor(inflow, baseCurrency, showPlus = true, masked = masked), EmeraldDark)
-                    KpiCol(tr("Spending"), MoneyFormatter.formatMinor(-outflow, baseCurrency, masked = masked), RoseOutflow)
-                    KpiCol(tr("Net"), MoneyFormatter.formatMinor(inflow - outflow, baseCurrency, showPlus = true, masked = masked), SlateInk)
-                }
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                StatTile(Icons.Outlined.SouthWest, tr("Income"), MoneyFormatter.formatMinor(inflow, baseCurrency, showPlus = true, masked = masked), EmeraldPrimary, Modifier.weight(1f))
+                StatTile(Icons.Outlined.NorthEast, tr("Spending"), MoneyFormatter.formatMinor(-outflow, baseCurrency, masked = masked), RoseOutflow, Modifier.weight(1f))
+                StatTile(Icons.Outlined.Savings, tr("Net"), MoneyFormatter.formatMinor(inflow - outflow, baseCurrency, showPlus = true, masked = masked), SkySync, Modifier.weight(1f))
             }
         }
 
@@ -247,11 +247,11 @@ fun RecordsScreen(
                             .padding(top = 4.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
-                        Text(dayLabel.uppercase(Locale.US), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MutedSlate)
+                        Text(dayLabel, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = SlateInk)
                         Text(
                             text = tr("Net %s", MoneyFormatter.formatMinor(dayNet, baseCurrency, showPlus = true, masked = masked)),
                             style = TabularStyle,
-                            fontSize = 11.sp,
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = MutedSlate,
                         )
@@ -260,9 +260,8 @@ fun RecordsScreen(
                 // A busy day (a statement import) is composed in slices as the list scrolls, not all at once.
                 itemsInDay.chunked(25).forEachIndexed { chunkIdx, chunk ->
                 item(key = "grp_${dayKey}_$chunkIdx") {
-                    CleanCard(padding = 4.dp) {
+                    CleanCard(padding = 6.dp) {
                         chunk.forEachIndexed { idx, tx ->
-                            if (idx > 0) HorizontalDivider(color = BorderSubtle, modifier = Modifier.padding(horizontal = 12.dp))
                             val isPending = tx.reviewStatus == TransactionEntity.STATUS_PENDING_REVIEW
                             val assignedCats = remember(tx.categoryId, tx.categoryIdsCsv, catMap) {
                                 with(CategoryHierarchy) { tx.allAssignedCategoryIds() }.mapNotNull { catMap[it] }
@@ -283,21 +282,22 @@ fun RecordsScreen(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
+                                    .clip(RoundedCornerShape(16.dp))
                                     .clickable { editingTx = tx }
-                                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                                    .padding(horizontal = 12.dp, vertical = 11.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 CategoryIconBadge(
                                     iconKey = cat?.iconKey ?: "category",
-                                    tintHex = cat?.colorHex ?: if (isPending) "#D97706" else "#059669",
-                                    size = 38.dp,
+                                    tintHex = cat?.colorHex ?: if (isPending) "#D97706" else "#0D6E50",
+                                    size = 44.dp,
                                 )
-                                Spacer(Modifier.width(10.dp))
+                                Spacer(Modifier.width(12.dp))
                                 Column(modifier = Modifier.weight(1f)) {
                                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                         Text(
                                             text = tx.merchant.ifBlank { cat?.name ?: tr("No description") },
-                                            fontSize = 14.sp,
+                                            fontSize = 15.sp,
                                             fontWeight = FontWeight.SemiBold,
                                             color = SlateInk,
                                             maxLines = 1,
@@ -335,9 +335,9 @@ fun RecordsScreen(
                                     Text(
                                         text = MoneyFormatter.formatMinor(tx.amountMinor, tx.currency, showPlus = tx.txType == "INCOME", masked = masked),
                                         style = TabularStyle,
-                                        fontSize = 14.sp,
+                                        fontSize = 15.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = if (tx.txType == "INCOME") EmeraldDark else if (tx.txType == "EXPENSE") RoseOutflow else SlateInk,
+                                        color = if (tx.txType == "INCOME") EmeraldPrimary else SlateInk,
                                     )
                                     if (tx.txType == "TRANSFER") {
                                         // What arrived, when the two accounts hold different currencies.

@@ -107,7 +107,6 @@ fun HierarchicalCategorySelectorField(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(12.dp),
             color = SlateTint,
-            border = BorderStroke(1.dp, BorderSubtle),
         ) {
             Row(
                 modifier = Modifier

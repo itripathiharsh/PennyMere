@@ -27,7 +27,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
+import com.ledgerflow.app.ui.components.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Icon
@@ -107,9 +107,9 @@ fun dueKindIcon(kind: DueKind): Pair<String, String> = when (kind) {
     DueKind.TAX -> "bank" to "#7C3AED"
     DueKind.SUBSCRIPTION -> "auto_awesome" to "#6366F1"
     DueKind.DOCUMENT -> "work" to "#0D9488"
-    DueKind.INCOME, DueKind.COLLECT_DEBT -> "payments" to "#059669"
+    DueKind.INCOME, DueKind.COLLECT_DEBT -> "payments" to "#0D6E50"
     DueKind.PAY_DEBT -> "loan" to "#D97706"
-    DueKind.GOAL -> "savings" to "#059669"
+    DueKind.GOAL -> "savings" to "#0D6E50"
     DueKind.BILL, DueKind.AUTO_BILL -> "home" to "#0284C7"
     DueKind.OTHER -> "category" to "#475569"
 }

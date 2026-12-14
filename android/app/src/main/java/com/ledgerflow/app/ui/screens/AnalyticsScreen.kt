@@ -1,5 +1,6 @@
 package com.ledgerflow.app.ui.screens
 
+import com.ledgerflow.app.ui.components.PillTabs
 import com.ledgerflow.app.i18n.I18n
 import com.ledgerflow.app.i18n.tr
 import com.ledgerflow.app.domain.StatsScope
@@ -192,7 +193,7 @@ fun AnalyticsScreen(
             .background(AlabasterBg),
     ) {
         ScreenHeader(
-            title = tr("Analytics"),
+            title = tr("Insights"),
             onNavigate = onOpenDrawer,
             modifier = Modifier.padding(horizontal = Spacing.screen, vertical = 8.dp),
         ) {
@@ -404,38 +405,13 @@ private fun PeriodMenu(selected: AnalyticsRangePreset, onSelect: (AnalyticsRange
 
 @Composable
 private fun SectionTabs(selected: Int, onSelect: (Int) -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .horizontalScroll(rememberScrollState())
-            .padding(horizontal = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        sectionTitles.forEachIndexed { index, title ->
-            val active = selected == index
-            Column(
-                modifier = Modifier
-                    .selectable(selected = active, role = Role.Tab, onClick = { onSelect(index) })
-                    .padding(horizontal = 10.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Text(
-                    tr(title),
-                    fontSize = 14.sp,
-                    fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
-                    color = if (active) SlateInk else MutedSlate,
-                    modifier = Modifier.padding(top = 12.dp, bottom = 10.dp),
-                )
-                Spacer(
-                    Modifier
-                        .width(24.dp)
-                        .height(3.dp)
-                        .clip(RoundedCornerShape(2.dp))
-                        .background(if (active) EmeraldPrimary else Color.Transparent)
-                )
-            }
-        }
-    }
+    PillTabs(
+        titles = sectionTitles.map { tr(it) },
+        selected = selected,
+        onSelect = onSelect,
+        modifier = Modifier.padding(horizontal = Spacing.screen).padding(bottom = 8.dp),
+        scrollable = true,
+    )
 }
 
 /** Everything the screen shows, computed together off the main thread. */

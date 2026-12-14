@@ -1,5 +1,9 @@
 package com.ledgerflow.app.ui.screens
 
+import com.ledgerflow.app.ui.components.PillTabs
+import com.ledgerflow.app.ui.components.HeroCard
+import com.ledgerflow.app.ui.components.HeroText
+import com.ledgerflow.app.ui.components.MoneyDisplay
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.ledgerflow.app.i18n.I18n
 import com.ledgerflow.app.i18n.tr
@@ -46,7 +50,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
+import com.ledgerflow.app.ui.components.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -118,7 +122,7 @@ import java.util.Locale
 import kotlin.math.abs
 
 private val goalColorChoices = listOf(
-    "#059669",
+    "#0D6E50",
     "#0284C7",
     "#D97706",
     "#14B8A6",
@@ -246,23 +250,11 @@ fun BudgetsScreen(
 
         // Segmented switcher: Budgets | Goals | Planned
         item {
-            Surface(shape = RoundedCornerShape(14.dp), color = SlateTint, modifier = Modifier.fillMaxWidth()) {
-                Row(modifier = Modifier.padding(4.dp)) {
-                    listOf(tr("Budgets"), tr("Goals"), tr("Planned")).forEachIndexed { idx, label ->
-                        val active = selectedTab == idx
-                        Surface(
-                            onClick = { selectedTab = idx },
-                            modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(10.dp),
-                            color = if (active) SurfaceCard else Color.Transparent,
-                        ) {
-                            Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(vertical = 8.dp)) {
-                                Text(label, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = if (active) SlateInk else MutedSlate)
-                            }
-                        }
-                    }
-                }
-            }
+            PillTabs(
+                titles = listOf(tr("Budgets"), tr("Goals"), tr("Planned")),
+                selected = selectedTab,
+                onSelect = { selectedTab = it },
+            )
         }
 
         when (selectedTab) {
@@ -304,37 +296,32 @@ fun BudgetsScreen(
                 } else {
                     // Safe-to-Spend Hero Card (strictly shown when at least 1 budget exists)
                     item {
-                        CleanCard(padding = 16.dp) {
-                            Text(tr("Monthly Safe-to-Spend"), fontSize = 12.sp, color = MutedSlate, fontWeight = FontWeight.Medium)
-                            Spacer(Modifier.height(6.dp))
-                            StatusPill(
-                                text = when {
-                                    isOverTotalBudget -> tr("Over monthly budget")
-                                    allBudgetsOnTrack -> tr("Within monthly budget pace")
-                                    else -> tr("Ahead of monthly budget pace")
-                                },
-                                containerColor = when {
-                                    isOverTotalBudget -> RoseSoft
-                                    allBudgetsOnTrack -> EmeraldSoft
-                                    else -> AmberSoft
-                                },
-                                contentColor = when {
-                                    isOverTotalBudget -> RoseOutflow
-                                    allBudgetsOnTrack -> EmeraldDark
-                                    else -> AmberWarn
-                                },
-                            )
+                        HeroCard {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(tr("Monthly Safe-to-Spend"), fontSize = 14.sp, color = HeroText.secondary, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+                                StatusPill(
+                                    text = when {
+                                        isOverTotalBudget -> tr("Over monthly budget")
+                                        allBudgetsOnTrack -> tr("Within monthly budget pace")
+                                        else -> tr("Ahead of monthly budget pace")
+                                    },
+                                    containerColor = HeroText.chip,
+                                    contentColor = when {
+                                        isOverTotalBudget -> Color(0xFFFFC2CC)
+                                        allBudgetsOnTrack -> Color(0xFFB8F5D6)
+                                        else -> Color(0xFFFFE2A8)
+                                    },
+                                )
+                            }
                             Spacer(Modifier.height(8.dp))
-                            Text(
-                                text = if (isOverTotalBudget) {
+                            MoneyDisplay(
+                                if (isOverTotalBudget) {
                                     tr("%s over", MoneyFormatter.formatMinor(abs(netRemaining), baseCurrency, masked = masked))
                                 } else {
                                     tr("%s left", MoneyFormatter.formatMinor(leftInBudgets, baseCurrency, masked = masked))
                                 },
-                                style = TabularStyle,
-                                fontSize = 28.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = if (isOverTotalBudget) RoseOutflow else SlateInk,
+                                HeroText.primary,
+                                fontSize = 30.sp,
                             )
                             Text(
                                 text = if (isOverTotalBudget) {
@@ -344,36 +331,36 @@ fun BudgetsScreen(
                                 },
                                 style = TabularStyle,
                                 fontSize = 12.sp,
-                                color = MutedSlate,
+                                color = HeroText.secondary,
                             )
                             if (overallCapBelowCategories) {
                                 Spacer(Modifier.height(4.dp))
                                 Text(
                                     text = tr("Your category budgets add up to more than the overall budget. The overall budget is the limit"),
                                     fontSize = 11.sp,
-                                    color = AmberWarn,
+                                    color = Color(0xFFFFE2A8),
                                 )
                             }
-                            Spacer(Modifier.height(12.dp))
+                            Spacer(Modifier.height(16.dp))
                             val sumAll = totalSpent + totalPlanned + safeRemaining
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .height(8.dp)
                                     .clip(RoundedCornerShape(999.dp))
-                                    .background(SlateTint),
+                                    .background(HeroText.chip),
                             ) {
                                 if (sumAll > 0L) {
-                                    if (totalSpent > 0L) Box(Modifier.weight(totalSpent.toFloat()).fillMaxHeight().background(LedgerThemeColors.chartSeries[1]))
-                                    if (totalPlanned > 0L) Box(Modifier.weight(totalPlanned.toFloat()).fillMaxHeight().background(LedgerThemeColors.chartSeries[2]))
-                                    if (safeRemaining > 0L) Box(Modifier.weight(safeRemaining.toFloat()).fillMaxHeight().background(EmeraldPrimary))
+                                    if (totalSpent > 0L) Box(Modifier.weight(totalSpent.toFloat()).fillMaxHeight().background(Color(0xFFFFB38A)))
+                                    if (totalPlanned > 0L) Box(Modifier.weight(totalPlanned.toFloat()).fillMaxHeight().background(Color(0xFF9CC9F5)))
+                                    if (safeRemaining > 0L) Box(Modifier.weight(safeRemaining.toFloat()).fillMaxHeight().background(Color(0xFF9BF0C6)))
                                 }
                             }
-                            Spacer(Modifier.height(8.dp))
+                            Spacer(Modifier.height(10.dp))
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                Text(tr("Spent %s", MoneyFormatter.formatMinor(totalSpent, baseCurrency, masked = masked)), fontSize = 11.sp, color = SlateInk)
-                                Text(tr("Bills %s", MoneyFormatter.formatMinor(totalPlanned, baseCurrency, masked = masked)), fontSize = 11.sp, color = SkySync)
-                                Text(tr("Free after bills %s", MoneyFormatter.formatMinor(safeRemaining, baseCurrency, masked = masked)), fontSize = 11.sp, color = EmeraldDark)
+                                Text(tr("Spent %s", MoneyFormatter.formatMinor(totalSpent, baseCurrency, masked = masked)), fontSize = 11.sp, color = HeroText.primary)
+                                Text(tr("Bills %s", MoneyFormatter.formatMinor(totalPlanned, baseCurrency, masked = masked)), fontSize = 11.sp, color = HeroText.primary)
+                                Text(tr("Free after bills %s", MoneyFormatter.formatMinor(safeRemaining, baseCurrency, masked = masked)), fontSize = 11.sp, color = HeroText.primary)
                             }
                         }
                     }
@@ -393,7 +380,7 @@ fun BudgetsScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                    CategoryIconBadge(cat?.iconKey ?: "category", cat?.colorHex ?: "#059669", size = 38.dp)
+                                    CategoryIconBadge(cat?.iconKey ?: "category", cat?.colorHex ?: "#0D6E50", size = 44.dp)
                                     Column {
                                         Text(bp.budget.name, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = SlateInk)
                                         Text(
@@ -512,7 +499,7 @@ fun BudgetsScreen(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                             ) {
-                                CategoryIconBadge("savings", "#059669", size = 54.dp)
+                                CategoryIconBadge("savings", "#0D6E50", size = 54.dp)
                                 Spacer(Modifier.height(12.dp))
                                 Text(
                                     text = when (goalStatusFilter) {
@@ -740,7 +727,7 @@ fun BudgetsScreen(
                                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                                     modifier = Modifier.weight(1f),
                                 ) {
-                                    CategoryIconBadge(cat?.iconKey ?: if (isIncome) "payments" else "home", cat?.colorHex ?: if (isIncome) "#059669" else "#0284C7", size = 38.dp)
+                                    CategoryIconBadge(cat?.iconKey ?: if (isIncome) "payments" else "home", cat?.colorHex ?: if (isIncome) "#0D6E50" else "#0284C7", size = 38.dp)
                                     Column {
                                         Text(p.title, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = SlateInk)
                                         Text(
@@ -1299,7 +1286,7 @@ private fun GoalEditorBottomSheet(
     var targetText by remember(existing) { mutableStateOf(formatInitial(existing?.targetAmountMinor ?: 0L)) }
     var savedText by remember(existing) { mutableStateOf(formatInitial(existing?.savedAmountMinor ?: 0L)) }
     var selectedIcon by remember(existing) { mutableStateOf(existing?.iconKey ?: "savings") }
-    var selectedColor by remember(existing) { mutableStateOf(existing?.colorHex ?: "#059669") }
+    var selectedColor by remember(existing) { mutableStateOf(existing?.colorHex ?: "#0D6E50") }
     var linkedAccountId by remember(existing, accounts) {
         mutableStateOf(existing?.linkedAccountId?.takeIf { id -> accounts.any { it.id == id } })
     }

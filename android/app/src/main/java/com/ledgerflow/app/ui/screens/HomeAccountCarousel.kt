@@ -1,5 +1,21 @@
 package com.ledgerflow.app.ui.screens
 
+import com.ledgerflow.app.ui.components.HeroCard
+import com.ledgerflow.app.ui.components.HeroText
+import com.ledgerflow.app.ui.components.MoneyDisplay
+import com.ledgerflow.app.ui.components.softShadow
+import com.ledgerflow.app.ui.components.categoryIcon
+import com.ledgerflow.app.ui.theme.SurfaceCard
+import com.ledgerflow.app.ui.theme.SlateTint
+import com.ledgerflow.app.ui.theme.EmeraldSoft
+import com.ledgerflow.app.ui.theme.EmeraldDark
+import com.ledgerflow.app.ui.theme.SlateInk
+import com.ledgerflow.app.ui.theme.RoseOutflow
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material.icons.outlined.SouthWest
+import androidx.compose.material.icons.outlined.NorthEast
 import kotlin.math.roundToInt
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
@@ -56,8 +72,6 @@ import com.ledgerflow.app.ui.theme.BorderSubtle
 import com.ledgerflow.app.ui.theme.EmeraldPrimary
 import com.ledgerflow.app.ui.theme.LedgerThemeColors
 import com.ledgerflow.app.ui.theme.MutedSlate
-import com.ledgerflow.app.ui.theme.RoseOutflow
-import com.ledgerflow.app.ui.theme.SlateInk
 import com.ledgerflow.app.ui.theme.TabularStyle
 import kotlin.math.abs
 
@@ -177,19 +191,25 @@ private fun AddAccountTile(width: androidx.compose.ui.unit.Dp, onClick: () -> Un
         modifier = Modifier
             .width(width)
             .height(CARD_HEIGHT)
-            .clip(RoundedCornerShape(18.dp))
-            .border(1.dp, BorderSubtle, RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(20.dp))
+            .background(EmeraldSoft.copy(alpha = 0.6f))
             .clickable(onClickLabel = tr("Add account"), onClick = onClick)
             .padding(10.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text("+", fontSize = 26.sp, color = EmeraldPrimary, fontWeight = FontWeight.Bold)
-        Text(tr("Add account"), fontSize = 12.sp, color = MutedSlate, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Box(
+            modifier = Modifier.size(38.dp).clip(CircleShape).background(SurfaceCard),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text("+", fontSize = 22.sp, color = EmeraldPrimary, fontWeight = FontWeight.Bold)
+        }
+        Spacer(Modifier.height(8.dp))
+        Text(tr("Add account"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = EmeraldDark, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
 
-private val CARD_HEIGHT = 124.dp
+private val CARD_HEIGHT = 132.dp
 
 @Composable
 private fun AccountCard(
@@ -207,14 +227,11 @@ private fun AccountCard(
     onDragEnd: () -> Unit = {},
 ) {
     val debt = isDebtAccount(account)
-    // Assets are emerald, debts rose, so the two read differently before any text is read.
-    val gradient = if (debt) {
-        Brush.linearGradient(listOf(Color(0xFF881337), Color(0xFFBE123C)))
-    } else {
-        Brush.linearGradient(listOf(Color(0xFF064E3B), Color(0xFF047857)))
-    }
-    val ink = Color.White
-    val soft = ink.copy(alpha = 0.82f)
+    // Assets carry a green icon, debts a rose one and a rose amount, so they read apart before any text is read.
+    val accent = if (debt) RoseOutflow else EmeraldPrimary
+    val ink = SlateInk
+    val soft = MutedSlate
+    val cardShape = RoundedCornerShape(20.dp)
     val type = AccountTypeCatalog.normalize(account.accountType)
     val owed = AccountTypeCatalog.showsAsOwed(type, account.balanceMinor)
     val shown = MoneyFormatter.formatMinor(
@@ -238,9 +255,10 @@ private fun AccountCard(
                 scaleY = scale
                 alpha = if (lifted) 0.92f else 1f
             }
-            .clip(RoundedCornerShape(18.dp))
-            .background(gradient)
-            .border(if (dropTarget) 3.dp else 1.dp, if (dropTarget) Color.White else ink.copy(alpha = 0.10f), RoundedCornerShape(18.dp))
+            .softShadow(cardShape, elevation = 8.dp)
+            .clip(cardShape)
+            .background(SurfaceCard)
+            .then(if (dropTarget) Modifier.border(2.dp, EmeraldPrimary, cardShape) else Modifier)
             .clickable(onClickLabel = tr("Open account details"), onClick = onClick)
             .pointerInput(account.id) {
                 detectDragGesturesAfterLongPress(
@@ -254,15 +272,21 @@ private fun AccountCard(
                 )
             }
             .semantics(mergeDescendants = true) { contentDescription = description }
-            .padding(10.dp),
+            .padding(12.dp),
     ) {
         Column(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.SpaceBetween) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                CategoryIconBadge(
-                    iconKey = AccountTypeCatalog.iconKey(account.accountType),
-                    tintHex = "#FFFFFF",
-                    size = 26.dp,
-                )
+                Box(
+                    modifier = Modifier.size(34.dp).clip(CircleShape).background(accent.copy(alpha = if (LedgerThemeColors.isDark) 0.2f else 0.1f)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    androidx.compose.material3.Icon(
+                        categoryIcon(AccountTypeCatalog.iconKey(account.accountType)),
+                        contentDescription = null,
+                        tint = accent,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
                 Spacer(Modifier.weight(1f))
                 Text(account.currency.uppercase(), fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = soft)
             }
@@ -276,13 +300,16 @@ private fun AccountCard(
                     fontSize = 10.sp, color = soft, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
                 Spacer(Modifier.height(4.dp))
-                FitText(shown, style = TabularStyle, fontSize = 16.sp, color = ink, modifier = Modifier.fillMaxWidth(), minFontSize = 9.sp)
+                FitText(shown, style = TabularStyle, fontSize = 17.sp, color = if (debt) RoseOutflow else ink, modifier = Modifier.fillMaxWidth(), minFontSize = 9.sp)
             }
         }
     }
 }
 
-/** Net worth, compact: the totals the accounts above add up to. It carries no trend because none is recorded. */
+/**
+ * Net worth as the hero of Home: the deep green card with the total large, what you hold and what you owe
+ * underneath. It carries no trend because none is recorded.
+ */
 @Composable
 internal fun NetWorthOverview(
     netWorth: String,
@@ -293,62 +320,79 @@ internal fun NetWorthOverview(
     footnote: String?,
     fxNote: String?,
     onClick: () -> Unit,
+    masked: Boolean = false,
+    onToggleMasked: (() -> Unit)? = null,
 ) {
-    val palette = LedgerThemeColors
-    CleanCard(onClick = onClick, padding = 16.dp) {
+    HeroCard(onClick = onClick) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(tr("Net worth"), fontSize = 12.sp, fontWeight = FontWeight.Medium, color = MutedSlate)
-                FitText(netWorth, style = TabularStyle, fontSize = 26.sp, color = SlateInk, modifier = Modifier.fillMaxWidth())
+            Text(tr("Net worth"), fontSize = 14.sp, fontWeight = FontWeight.Medium, color = HeroText.secondary, modifier = Modifier.weight(1f))
+            if (onToggleMasked != null) {
+                Box(
+                    modifier = Modifier
+                        .size(34.dp)
+                        .clip(CircleShape)
+                        .background(HeroText.chip)
+                        .clickable(onClickLabel = if (masked) tr("Show amounts") else tr("Hide amounts"), onClick = onToggleMasked),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    androidx.compose.material3.Icon(
+                        if (masked) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                        contentDescription = if (masked) tr("Show amounts") else tr("Hide amounts"),
+                        tint = HeroText.primary,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
             }
         }
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(6.dp))
+        MoneyDisplay(netWorth, HeroText.primary, fontSize = 36.sp)
+        Spacer(Modifier.height(16.dp))
         // How much of what you hold is owed: drawn from the two real totals, nothing estimated.
         val total = (assetsMinor + debtMinor).coerceAtLeast(1L)
         val assetShare = (assetsMinor.toDouble() / total.toDouble()).toFloat().coerceIn(0f, 1f)
-        Row(
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(6.dp)
-                .clip(RoundedCornerShape(999.dp))
-                .background(if (debtMinor > 0L) RoseOutflow.copy(alpha = 0.55f) else palette.border),
+                .clip(CircleShape)
+                .background(if (debtMinor > 0L) Color(0xFFFF9AAA).copy(alpha = 0.75f) else HeroText.chip),
         ) {
             if (assetShare > 0f) {
-                Box(
-                    modifier = Modifier
-                        .weight(assetShare.coerceAtLeast(0.001f))
-                        .height(6.dp)
-                        .background(EmeraldPrimary),
-                )
+                Box(Modifier.fillMaxWidth(assetShare).height(6.dp).clip(CircleShape).background(Color(0xFF9BF0C6)))
             }
-            if (assetShare < 1f && debtMinor > 0L) Spacer(Modifier.weight((1f - assetShare).coerceAtLeast(0.001f)))
         }
-        Spacer(Modifier.height(10.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            Column(modifier = Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(8.dp).clip(CircleShape).background(EmeraldPrimary))
-                    Spacer(Modifier.width(6.dp))
-                    Text(tr("Total assets"), fontSize = 12.sp, color = MutedSlate)
-                }
-                FitText(assets, style = TabularStyle, fontSize = 15.sp, color = SlateInk, modifier = Modifier.fillMaxWidth())
-            }
-            Column(modifier = Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(8.dp).clip(CircleShape).background(RoseOutflow))
-                    Spacer(Modifier.width(6.dp))
-                    Text(tr("Total liabilities"), fontSize = 12.sp, color = MutedSlate)
-                }
-                FitText(debt, style = TabularStyle, fontSize = 15.sp, color = SlateInk, modifier = Modifier.fillMaxWidth())
-            }
+        Spacer(Modifier.height(14.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            HeroFigure(tr("Total assets"), assets, Icons.Outlined.SouthWest, Modifier.weight(1f))
+            HeroFigure(tr("Total liabilities"), debt, Icons.Outlined.NorthEast, Modifier.weight(1f))
         }
         footnote?.let {
-            Spacer(Modifier.height(10.dp))
-            Text(it, fontSize = 12.sp, color = MutedSlate)
+            Spacer(Modifier.height(12.dp))
+            Text(it, fontSize = 12.sp, color = HeroText.secondary)
         }
         fxNote?.let {
             Spacer(Modifier.height(6.dp))
-            Text(it, fontSize = 11.sp, color = MutedSlate)
+            Text(it, fontSize = 11.sp, color = HeroText.secondary)
+        }
+    }
+}
+
+@Composable
+private fun HeroFigure(label: String, value: String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier) {
+    Row(
+        modifier = modifier.clip(RoundedCornerShape(16.dp)).background(HeroText.chip).padding(10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier.size(28.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.18f)),
+            contentAlignment = Alignment.Center,
+        ) {
+            androidx.compose.material3.Icon(icon, contentDescription = null, tint = HeroText.primary, modifier = Modifier.size(15.dp))
+        }
+        Spacer(Modifier.width(8.dp))
+        Column {
+            Text(label, fontSize = 11.sp, color = HeroText.secondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            FitText(value, style = TabularStyle, fontSize = 15.sp, color = HeroText.primary, modifier = Modifier.fillMaxWidth())
         }
     }
 }
@@ -359,12 +403,14 @@ internal fun PendingEmptyCard(onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .border(1.dp, BorderSubtle, RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(18.dp))
+            .background(SlateTint)
             .clickable(onClickLabel = tr("Open pending review"), onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        Box(Modifier.size(8.dp).clip(CircleShape).background(EmeraldPrimary))
+        Spacer(Modifier.width(10.dp))
         Text(tr("Pending review"), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = SlateInk)
         Spacer(Modifier.weight(1f))
         Text(tr("Nothing waiting"), fontSize = 12.sp, color = MutedSlate)

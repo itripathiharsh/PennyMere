@@ -14,7 +14,7 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AssistChip
-import androidx.compose.material3.FilterChip
+import com.ledgerflow.app.ui.components.FilterChip
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -288,7 +288,7 @@ private fun breakdownWithin(
         BreakdownItem(
             id = id,
             name = if (id == parentId) tr("%s (not in a subcategory)", category?.name ?: "Other") else category?.name ?: tr("Other"),
-            colorHex = category?.colorHex ?: "#059669",
+            colorHex = category?.colorHex ?: "#0D6E50",
             amountMinor = amount,
             txCount = counts[id] ?: 0,
             ratio = (amount.toFloat() / total.toFloat()).coerceIn(0f, 1f),

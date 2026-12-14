@@ -13,7 +13,7 @@ import com.ledgerflow.app.domain.countOf
 import androidx.compose.material3.minimumInteractiveComponentSize
 import com.ledgerflow.app.ui.components.HierarchicalCategoryPickerSheet
 import androidx.compose.runtime.produceState
-import androidx.compose.material3.FilterChip
+import com.ledgerflow.app.ui.components.FilterChip
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable

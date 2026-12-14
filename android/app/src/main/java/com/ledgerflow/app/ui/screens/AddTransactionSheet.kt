@@ -34,7 +34,7 @@ import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilterChip
+import com.ledgerflow.app.ui.components.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -415,7 +415,6 @@ fun AddTransactionScreen(
                                 },
                                 shape = RoundedCornerShape(999.dp),
                                 color = SlateTint,
-                                border = BorderStroke(1.dp, BorderSubtle),
                             ) {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
@@ -707,7 +706,6 @@ private fun CalculatorPad(onKey: (String) -> Unit) {
                             .clickable { onKey(key) },
                         shape = RoundedCornerShape(12.dp),
                         color = if (isOp) LedgerThemeColors.calcOpContainer else SurfaceCard,
-                        border = BorderStroke(1.dp, BorderSubtle),
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             if (key == "DEL") {

@@ -1,5 +1,11 @@
 package com.ledgerflow.app.ui.screens
 
+import com.ledgerflow.app.ui.components.HeroCard
+import com.ledgerflow.app.ui.components.HeroText
+import com.ledgerflow.app.ui.components.MoneyDisplay
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.ledgerflow.app.i18n.I18n
 import com.ledgerflow.app.i18n.tr
@@ -11,7 +17,6 @@ import com.ledgerflow.app.domain.countOf
 import android.content.Intent
 import android.provider.Settings
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -27,7 +32,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -41,7 +45,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
+import com.ledgerflow.app.ui.components.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -63,7 +67,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -133,6 +136,7 @@ fun FxRateNotice(
     status: LedgerSyncRepository.FxStatus,
     currencies: Set<String>,
     modifier: Modifier = Modifier,
+    onHero: Boolean = false,
 ) {
     val lines = remember(status, currencies) { fxNoticeLines(status, currencies) }
     Column(modifier = modifier) {
@@ -141,7 +145,12 @@ fun FxRateNotice(
             Text(
                 text = line,
                 fontSize = 11.sp,
-                color = if (index == 0 && lines.warn) AmberWarn else MutedSlate,
+                color = when {
+                    onHero && index == 0 && lines.warn -> androidx.compose.ui.graphics.Color(0xFFFFE2A8)
+                    onHero -> HeroText.secondary
+                    index == 0 && lines.warn -> AmberWarn
+                    else -> MutedSlate
+                },
             )
         }
     }
@@ -402,28 +411,29 @@ fun AccountsScreen(
 
         if (accounts.isNotEmpty()) {
             item {
-                CleanCard(padding = 16.dp) {
-                    Text(tr("Net worth"), fontSize = 12.sp, color = MutedSlate)
-                    FitText(
+                HeroCard {
+                    Text(tr("Net worth"), fontSize = 14.sp, color = HeroText.secondary)
+                    Spacer(Modifier.height(6.dp))
+                    MoneyDisplay(
                         MoneyFormatter.formatMinor(accountSummary.netWorthMinor, baseCurrency, masked = masked),
-                        style = TabularStyle,
-                        fontSize = 28.sp,
-                        color = if (accountSummary.netWorthMinor < 0L) RoseOutflow else SlateInk,
-                        modifier = Modifier.fillMaxWidth(),
+                        HeroText.primary,
+                        fontSize = 32.sp,
                     )
-                    Spacer(Modifier.height(12.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Spacer(Modifier.height(14.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         listOf(
                             tr("Assets") to accountSummary.assetsMinor,
                             tr("Debt") to accountSummary.liabilitiesMinor,
                         ).forEach { (label, minor) ->
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(label, fontSize = 12.sp, color = MutedSlate)
+                            Column(
+                                modifier = Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(HeroText.chip).padding(12.dp),
+                            ) {
+                                Text(label, fontSize = 11.sp, color = HeroText.secondary)
                                 FitText(
                                     MoneyFormatter.formatMinor(minor, baseCurrency, masked = masked),
                                     style = TabularStyle,
                                     fontSize = 16.sp,
-                                    color = SlateInk,
+                                    color = HeroText.primary,
                                     modifier = Modifier.fillMaxWidth(),
                                 )
                             }
@@ -431,7 +441,7 @@ fun AccountsScreen(
                     }
                     if (foreignCurrencies.isNotEmpty()) {
                         Spacer(Modifier.height(8.dp))
-                        FxRateNotice(fxStatus, foreignCurrencies + baseCurrency.uppercase(Locale.US))
+                        FxRateNotice(fxStatus, foreignCurrencies + baseCurrency.uppercase(Locale.US), onHero = true)
                     }
                 }
             }
@@ -461,9 +471,9 @@ fun AccountsScreen(
                 val tintHex = when (normType) {
                     "CREDIT_CARD" -> "#E11D48"
                     "LOAN" -> "#D97706"
-                    "DEBIT_CARD", "CARD" -> "#059669"
+                    "DEBIT_CARD", "CARD" -> "#0D6E50"
                     "CASH" -> "#475569"
-                    else -> "#059669"
+                    else -> "#0D6E50"
                 }
                 CleanCard(
                     padding = 14.dp,
@@ -619,7 +629,7 @@ fun AccountsScreen(
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                         modifier = Modifier.weight(1f),
                     ) {
-                        CategoryIconBadge("payments", "#059669", size = 38.dp)
+                        CategoryIconBadge("payments", "#0D6E50", size = 38.dp)
                         Column {
                             Text(tr("Automatic Payment Detection"), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = SlateInk)
                             Spacer(Modifier.height(2.dp))
@@ -763,7 +773,7 @@ fun AccountsScreen(
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                         modifier = Modifier.weight(1f),
                     ) {
-                        CategoryIconBadge(AccountTypeCatalog.iconKey(normType), if (isDebtType && detailAccount.balanceMinor < 0L) "#E11D48" else "#059669", size = 42.dp)
+                        CategoryIconBadge(AccountTypeCatalog.iconKey(normType), if (isDebtType && detailAccount.balanceMinor < 0L) "#E11D48" else "#0D6E50", size = 42.dp)
                         Column {
                             Text(detailAccount.name, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = SlateInk)
                             val sub = listOfNotNull(

@@ -1,25 +1,27 @@
 package com.ledgerflow.app.ui.screens.analytics
 
+import com.ledgerflow.app.ui.components.HeroText
+import com.ledgerflow.app.ui.components.MoneyDisplay
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -144,40 +146,46 @@ private fun SectionLabel(text: String) {
 @Composable
 private fun HeroCard(bundle: AnalyticsBundle, money: Money) {
     val saved = bundle.periodSavingsRatePct.coerceIn(0, 100)
-    CleanCard(padding = 20.dp) {
-        Text(tr("Net cash flow"), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = MutedSlate)
-        Spacer(Modifier.height(4.dp))
-        FitText(
-            money.signed(bundle.periodNetMinor), style = TabularStyle, fontSize = 34.sp,
-            color = gainOrLossColor(bundle.periodNetMinor), modifier = Modifier.fillMaxWidth(),
-        )
-        Text(bundle.range.label, fontSize = 12.sp, color = MutedSlate)
+    com.ledgerflow.app.ui.components.HeroCard {
+        Text(tr("Net cash flow"), fontSize = 14.sp, fontWeight = FontWeight.Medium, color = HeroText.secondary)
+        Spacer(Modifier.height(6.dp))
+        MoneyDisplay(money.signed(bundle.periodNetMinor), HeroText.primary, fontSize = 34.sp)
+        Text(bundle.range.label, fontSize = 12.sp, color = HeroText.secondary)
         Spacer(Modifier.height(16.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
-            HeroFigure(tr("Income"), money.of(bundle.periodInflowMinor), EmeraldDark, Modifier.weight(1f))
-            HeroFigure(tr("Spending"), money.of(bundle.periodOutflowMinor), RoseOutflow, Modifier.weight(1f))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+            HeroFigure(tr("Income"), money.of(bundle.periodInflowMinor), Modifier.weight(1f))
+            HeroFigure(tr("Spending"), money.of(bundle.periodOutflowMinor), Modifier.weight(1f))
         }
         if (bundle.periodInflowMinor > 0L) {
             Spacer(Modifier.height(16.dp))
             Row(modifier = Modifier.fillMaxWidth()) {
-                Text(tr("Saved"), fontSize = 12.sp, color = MutedSlate, modifier = Modifier.weight(1f))
+                Text(tr("Saved"), fontSize = 12.sp, color = HeroText.secondary, modifier = Modifier.weight(1f))
                 Text(
                     "${bundle.periodSavingsRatePct}%", style = TabularStyle, fontSize = 12.sp,
-                    fontWeight = FontWeight.SemiBold, color = SlateInk,
+                    fontWeight = FontWeight.Bold, color = HeroText.primary,
                 )
             }
             Spacer(Modifier.height(6.dp))
-            Meter(saved / 100f, if (bundle.periodNetMinor >= 0L) EmeraldPrimary else RoseOutflow)
+            Box(
+                Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(50)).background(HeroText.chip),
+            ) {
+                if (saved > 0) {
+                    Box(
+                        Modifier.fillMaxWidth(saved / 100f).height(6.dp).clip(RoundedCornerShape(50))
+                            .background(if (bundle.periodNetMinor >= 0L) androidx.compose.ui.graphics.Color(0xFF9BF0C6) else androidx.compose.ui.graphics.Color(0xFFFF9AAA)),
+                    )
+                }
+            }
         }
     }
 }
 
 @Composable
-private fun HeroFigure(label: String, value: String, color: androidx.compose.ui.graphics.Color, modifier: Modifier) {
-    Column(modifier) {
-        Text(label, fontSize = 11.sp, color = MutedSlate)
+private fun HeroFigure(label: String, value: String, modifier: Modifier) {
+    Column(modifier.clip(RoundedCornerShape(16.dp)).background(HeroText.chip).padding(12.dp)) {
+        Text(label, fontSize = 11.sp, color = HeroText.secondary)
         Spacer(Modifier.height(2.dp))
-        FitText(value, style = TabularStyle, fontSize = 18.sp, color = color, modifier = Modifier.fillMaxWidth())
+        FitText(value, style = TabularStyle, fontSize = 17.sp, color = HeroText.primary, modifier = Modifier.fillMaxWidth())
     }
 }
 

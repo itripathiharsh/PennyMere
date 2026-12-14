@@ -1,5 +1,28 @@
 package com.ledgerflow.app.ui.screens
 
+import androidx.compose.material3.Surface
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import com.ledgerflow.app.ui.components.QuickAction
+import com.ledgerflow.app.ui.components.RoundIconButton
+import com.ledgerflow.app.ui.components.SoftProgress
+import com.ledgerflow.app.ui.components.StatTile
+import com.ledgerflow.app.ui.components.softShadow
+import com.ledgerflow.app.ui.theme.AmberSoft
+import com.ledgerflow.app.ui.theme.EmeraldSoft
+import com.ledgerflow.app.ui.theme.RoseSoft
+import com.ledgerflow.app.ui.theme.SkySoft
+import com.ledgerflow.app.ui.theme.SkySync
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.outlined.Menu
+import androidx.compose.material.icons.outlined.NorthEast
+import androidx.compose.material.icons.outlined.SouthWest
+import androidx.compose.material.icons.outlined.SwapHoriz
+import androidx.compose.material.icons.outlined.Savings
+import androidx.compose.material.icons.outlined.AccountBalanceWallet
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import com.ledgerflow.app.i18n.I18n
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -90,7 +113,6 @@ import com.ledgerflow.app.ui.components.accountLabel
 import com.ledgerflow.app.ui.components.parseSliceColor
 import com.ledgerflow.app.ui.components.removedAccountsOf
 import com.ledgerflow.app.ui.theme.AlabasterBg
-import com.ledgerflow.app.ui.theme.AmberSoft
 import com.ledgerflow.app.ui.theme.AmberWarn
 import com.ledgerflow.app.ui.theme.BorderSubtle
 import com.ledgerflow.app.ui.theme.EmeraldDark
@@ -125,6 +147,7 @@ fun HomeScreen(
     onOpenDates: () -> Unit = {},
     onOpenNotificationSettings: () -> Unit = onOpenSettings,
     onOpenCustomize: () -> Unit = {},
+    onQuickAdd: (String) -> Unit = {},
 ) {
     val dueItems by vm.dueItems.collectAsState()
     val suggester by vm.categorySuggester.collectAsState()
@@ -198,25 +221,13 @@ fun HomeScreen(
         verticalArrangement = Arrangement.spacedBy(Spacing.betweenCards),
     ) {
         item(key = "header") {
-            ScreenHeader(
-                title = firstName?.let { tr("Hi, %s", it) } ?: tr("Home"),
-                subtitle = today,
-                onNavigate = onOpenDrawer,
-            ) {
-                IconButton(onClick = { vm.toggleHideBalances() }) {
-                    Icon(
-                        imageVector = if (masked) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                        contentDescription = if (masked) tr("Show amounts") else tr("Hide amounts"),
-                        tint = SlateInk,
-                    )
-                }
-                IconButton(onClick = onOpenCustomize) {
-                    Icon(Icons.Outlined.Tune, contentDescription = tr("Customize Home"), tint = SlateInk)
-                }
-                IconButton(onClick = onOpenSettings) {
-                    Icon(Icons.Outlined.Settings, contentDescription = tr("Settings"), tint = SlateInk)
-                }
-            }
+            HomeHeader(
+                greeting = greetingFor(Calendar.getInstance().get(Calendar.HOUR_OF_DAY)),
+                name = firstName,
+                today = today,
+                onOpenDrawer = onOpenDrawer,
+                onOpenSettings = onOpenSettings,
+            )
         }
 
         if (!vault.nudgesEnabled && !vault.reminderOfferDismissed) {
@@ -284,7 +295,20 @@ fun HomeScreen(
                         ?.let { tr("Not in this total: %s", it.joinToString(" • ")) },
                     fxNote = fxNote,
                     onClick = onOpenAccounts,
+                    masked = masked,
+                    onToggleMasked = { vm.toggleHideBalances() },
                 )
+            }
+            item(key = "quick_actions") {
+                Row(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                    QuickAction(Icons.Outlined.NorthEast, tr("Expense"), { onQuickAdd("EXPENSE") }, Modifier.weight(1f),
+                        tint = RoseOutflow, container = RoseSoft)
+                    QuickAction(Icons.Outlined.SouthWest, tr("Income"), { onQuickAdd("INCOME") }, Modifier.weight(1f))
+                    QuickAction(Icons.Outlined.SwapHoriz, tr("Transfer"), { onQuickAdd("TRANSFER") }, Modifier.weight(1f),
+                        tint = SkySync, container = SkySoft)
+                    QuickAction(Icons.Outlined.AccountBalanceWallet, tr("Accounts"), onOpenAccounts, Modifier.weight(1f),
+                        tint = AmberWarn, container = AmberSoft)
+                }
             }
             }
             HomeSection.PENDING -> {
@@ -310,7 +334,6 @@ fun HomeScreen(
                         borderColor = AmberWarn.copy(alpha = 0.55f),
                     ) {
                         pendingReview.take(3).forEachIndexed { index, tx ->
-                            if (index > 0) HorizontalDivider(color = BorderSubtle)
                             RecordRow(
                                 tx = tx,
                                 category = null,
@@ -323,8 +346,20 @@ fun HomeScreen(
                                 onClick = { reviewingTx = tx },
                             )
                             suggestionByTx[tx.id]?.takeIf { PossibleDuplicates.find(tx, transactions) == null }?.let { (_, category, _) ->
-                                TextButton(onClick = { vm.confirmSuggested(tx.id, category.id) }) {
-                                    Text(tr("Confirm: %s", category.name), fontSize = 13.sp, color = EmeraldDark)
+                                Surface(
+                                    onClick = { vm.confirmSuggested(tx.id, category.id) },
+                                    shape = CircleShape,
+                                    color = EmeraldSoft,
+                                    modifier = Modifier.padding(start = 58.dp, bottom = 6.dp),
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        Icon(Icons.Outlined.Check, contentDescription = null, tint = EmeraldDark, modifier = Modifier.size(14.dp))
+                                        Spacer(Modifier.width(6.dp))
+                                        Text(tr("Confirm: %s", category.name), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = EmeraldDark)
+                                    }
                                 }
                             }
                         }
@@ -344,7 +379,6 @@ fun HomeScreen(
                 item(key = "coming_up") {
                     SectionCard(title = tr("Coming up"), actionText = tr("All dates"), onAction = onOpenDates) {
                         comingUp.take(3).forEachIndexed { index, due ->
-                            if (index > 0) HorizontalDivider(color = BorderSubtle)
                             Row(
                                 modifier = Modifier.fillMaxWidth().clickable(onClick = onOpenDates)
                                     .heightIn(min = 52.dp).padding(vertical = 6.dp),
@@ -400,14 +434,16 @@ fun HomeScreen(
             HomeSection.MONTH -> {
             item(key = "month") {
                 SectionCard(title = tr("This month")) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Amount(tr("Spent"), money(dashboard.outflowMinor), SlateInk, Modifier.weight(1f))
-                        Amount(tr("Income"), money(dashboard.inflowMinor), SlateInk, Modifier.weight(1f))
-                        Amount(
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        StatTile(Icons.Outlined.SouthWest, tr("Income"), money(dashboard.inflowMinor), EmeraldPrimary, Modifier.weight(1f))
+                        StatTile(Icons.Outlined.NorthEast, tr("Spent"), money(dashboard.outflowMinor), RoseOutflow, Modifier.weight(1f))
+                        StatTile(
+                            Icons.Outlined.Savings,
                             if (dashboard.inflowMinor > 0L) tr("Saved %s%%", dashboard.savingsRatePercent) else tr("Saved"),
                             if (dashboard.inflowMinor > 0L) money(dashboard.netSavingsMinor) else "—",
-                            if (dashboard.netSavingsMinor < 0L) RoseOutflow else EmeraldDark,
+                            SkySync,
                             Modifier.weight(1f),
+                            valueColor = if (dashboard.netSavingsMinor < 0L) RoseOutflow else SlateInk,
                         )
                     }
                 }
@@ -491,7 +527,6 @@ fun HomeScreen(
                         Text(tr("Nothing recorded yet. Tap + to add your first entry."), fontSize = 13.sp, color = MutedSlate)
                     }
                     recent.forEachIndexed { index, tx ->
-                        if (index > 0) HorizontalDivider(color = BorderSubtle)
                         val assigned = with(CategoryHierarchy) { tx.allAssignedCategoryIds() }.mapNotNull { categoryMap[it] }
                         val category = assigned.firstOrNull() ?: categoryMap[tx.categoryId]
                         val pending = tx.reviewStatus == TransactionEntity.STATUS_PENDING_REVIEW
@@ -523,6 +558,16 @@ fun HomeScreen(
             }
         }
 
+
+        item(key = "customize") {
+            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                TextButton(onClick = onOpenCustomize) {
+                    Icon(Icons.Outlined.Tune, contentDescription = null, tint = MutedSlate, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(tr("Customize Home"), fontSize = 13.sp, color = MutedSlate)
+                }
+            }
+        }
 
         item(key = "ad") { OnlineOnlyAdBanner() }
     }
@@ -625,19 +670,19 @@ private fun RecordRow(
 ) {
     val pending = tx.reviewStatus == TransactionEntity.STATUS_PENDING_REVIEW
     Row(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).heightIn(min = 64.dp).padding(vertical = 8.dp),
+        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable(onClick = onClick).heightIn(min = 64.dp).padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         CategoryIconBadge(
             iconKey = category?.iconKey ?: "category",
-            tintHex = category?.colorHex ?: if (pending) "#D97706" else "#059669",
-            size = 36.dp,
+            tintHex = category?.colorHex ?: if (pending) "#D97706" else "#0D6E50",
+            size = 44.dp,
         )
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(14.dp))
         Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
             Text(
                 tx.merchant.ifBlank { category?.name ?: if (pending) tr("Unnamed payment") else tr("No description") },
-                fontSize = 14.sp,
+                fontSize = 15.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = SlateInk,
                 maxLines = 1,
@@ -649,11 +694,11 @@ private fun RecordRow(
         Text(
             MoneyFormatter.formatMinor(tx.amountMinor, tx.currency, showPlus = tx.txType == "INCOME", masked = masked),
             style = TabularStyle,
-            fontSize = 14.sp,
+            fontSize = 15.sp,
             fontWeight = FontWeight.Bold,
+            // Money in is green; money out stays in ink, so a normal day of spending does not look alarming.
             color = when (tx.txType) {
-                "INCOME" -> EmeraldDark
-                "EXPENSE" -> RoseOutflow
+                "INCOME" -> EmeraldPrimary
                 else -> SlateInk
             },
         )
@@ -671,18 +716,65 @@ private fun ProgressRow(
 ) {
     Column(modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 8.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(name, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = SlateInk, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            Text(name, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = SlateInk, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
             Text(value, style = TabularStyle, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = SlateInk)
         }
-        Spacer(Modifier.height(6.dp))
-        LinearProgressIndicator(
-            progress = { ratio.coerceIn(0f, 1f) },
-            modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(999.dp)),
-            color = color,
-            trackColor = SlateTint,
-            drawStopIndicator = {},
-        )
+        Spacer(Modifier.height(8.dp))
+        SoftProgress(ratio, color)
         Spacer(Modifier.height(4.dp))
         Text(detail, style = TabularStyle, fontSize = 12.sp, color = MutedSlate)
+    }
+}
+
+/** "Good morning" and friends, by the hour of the day. */
+internal fun greetingFor(hour: Int): String = when (hour) {
+    in 5..11 -> tr("Good morning")
+    in 12..16 -> tr("Good afternoon")
+    else -> tr("Good evening")
+}
+
+/** Menu, a warm greeting with the name large, and a round avatar that opens Settings. */
+@Composable
+private fun HomeHeader(
+    greeting: String,
+    name: String?,
+    today: String,
+    onOpenDrawer: () -> Unit,
+    onOpenSettings: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RoundIconButton(Icons.Outlined.Menu, tr("Open menu"), onOpenDrawer)
+        Column(modifier = Modifier.weight(1f).padding(start = 14.dp)) {
+            Text(if (name != null) "$greeting," else greeting, fontSize = 13.sp, color = MutedSlate, maxLines = 1)
+            Text(
+                name ?: today,
+                fontSize = 24.sp,
+                fontWeight = FontWeight.ExtraBold,
+                letterSpacing = (-0.5).sp,
+                color = SlateInk,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.semantics { heading() },
+            )
+        }
+        Box(
+            modifier = Modifier
+                .size(44.dp)
+                .softShadow(CircleShape, elevation = 6.dp)
+                .clip(CircleShape)
+                .background(EmeraldSoft)
+                .clickable(onClickLabel = tr("Settings"), onClick = onOpenSettings),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                (name?.firstOrNull()?.uppercaseChar() ?: 'P').toString(),
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold,
+                color = EmeraldDark,
+            )
+        }
     }
 }

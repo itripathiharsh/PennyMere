@@ -54,7 +54,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
+import com.ledgerflow.app.ui.components.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -213,7 +213,7 @@ fun ShoppingListsScreen(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
-                            CategoryIconBadge("checklist", "#059669", size = 54.dp)
+                            CategoryIconBadge("checklist", "#0D6E50", size = 54.dp)
                             Spacer(Modifier.height(12.dp))
                             Text(
                                 text = tr("Plan before you shop"),
@@ -267,7 +267,7 @@ fun ShoppingListsScreen(
                             ) {
                                 CategoryIconBadge(
                                     iconKey = defaultCat?.iconKey ?: "checklist",
-                                    tintHex = defaultCat?.colorHex ?: "#059669",
+                                    tintHex = defaultCat?.colorHex ?: "#0D6E50",
                                     size = 38.dp,
                                 )
                                 Column(modifier = Modifier.weight(1f)) {
@@ -609,7 +609,6 @@ fun ShoppingListsScreen(
             if (listItems.isNotEmpty()) {
                 Surface(
                     color = SurfaceCard,
-                    border = BorderStroke(1.dp, BorderSubtle),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Column(
@@ -1176,7 +1175,6 @@ private fun ShoppingItemEditorBottomSheet(
                             .height(56.dp),
                         shape = RoundedCornerShape(12.dp),
                         color = SlateTint,
-                        border = BorderStroke(1.dp, BorderSubtle),
                     ) {
                         Row(
                             modifier = Modifier
@@ -1467,7 +1465,6 @@ private fun ConvertShoppingExpenseBottomSheet(
             Surface(
                 shape = RoundedCornerShape(12.dp),
                 color = SlateTint,
-                border = BorderStroke(1.dp, BorderSubtle),
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(

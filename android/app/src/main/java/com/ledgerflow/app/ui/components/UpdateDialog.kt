@@ -202,7 +202,6 @@ fun AppUpdateDialog(
                             Surface(
                                 shape = RoundedCornerShape(10.dp),
                                 color = SlateTint,
-                                border = BorderStroke(1.dp, BorderSubtle),
                             ) {
                                 Text(
                                     text = tr("Grant 'Install unknown apps' permission in Android Settings to install verified PennyMere updates."),

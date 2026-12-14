@@ -1,5 +1,11 @@
 package com.ledgerflow.app
 
+import com.ledgerflow.app.ui.components.BottomNavBar
+import com.ledgerflow.app.ui.components.BottomNavItem
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.PieChart
+import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import com.ledgerflow.app.i18n.I18n
 import android.os.Build
 import android.content.pm.PackageManager
@@ -55,7 +61,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -659,10 +664,6 @@ private fun LedgerFlowMainShell(
         "dates",
     )
     var shoppingDetailOpen by remember { mutableStateOf(false) }
-    // Screens with their own add buttons do not get a second, different one on top.
-    val showFab = currentRoute in mainRoutes &&
-        currentRoute !in setOf("categories", "invest", "analytics") &&
-        !(currentRoute == "shopping_lists" && shoppingDetailOpen)
 
     val navigateDrawerRoute: (String) -> Unit = { route ->
         scope.launch { drawerState.close() }
@@ -826,36 +827,41 @@ private fun LedgerFlowMainShell(
                     )
                 }
             },
-            floatingActionButton = {
-                if (showFab) {
-                    FloatingActionButton(
-                        onClick = {
-                            when (currentRoute) {
-                                "debts" -> debtsAddTrigger++
-                                "shopping_lists" -> shoppingAddTrigger++
-                                "budgets" -> budgetsAddTrigger++
-                                "dates" -> datesAddTrigger++
+            bottomBar = {
+                if (currentRoute in mainRoutes) {
+                    BottomNavBar(
+                        items = listOf(
+                            BottomNavItem("home", tr("Home"), Icons.Outlined.Home, Icons.Filled.Home),
+                            BottomNavItem("records", tr("Records"), Icons.AutoMirrored.Outlined.ReceiptLong, Icons.AutoMirrored.Filled.ReceiptLong),
+                            BottomNavItem("budgets", tr("Budgets"), Icons.Outlined.PieChart, Icons.Filled.PieChart),
+                            BottomNavItem("analytics", tr("Insights"), Icons.Outlined.BarChart, Icons.Filled.BarChart),
+                        ),
+                        currentRoute = currentRoute,
+                        onSelect = { route ->
+                            if (route == "budgets") budgetsInitialTab = 0
+                            navigateDrawerRoute(route)
+                        },
+                        // The middle button adds what the screen is about; elsewhere it adds a record.
+                        onAdd = {
+                            when {
+                                currentRoute == "debts" -> debtsAddTrigger++
+                                currentRoute == "shopping_lists" && !shoppingDetailOpen -> shoppingAddTrigger++
+                                currentRoute == "budgets" -> budgetsAddTrigger++
+                                currentRoute == "dates" -> datesAddTrigger++
                                 else -> {
                                     addInitialType = "EXPENSE"
                                     showAddModal = true
                                 }
                             }
                         },
-                        shape = RoundedCornerShape(16.dp),
-                        containerColor = EmeraldPrimary,
-                        contentColor = OnEmerald,
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Add,
-                            contentDescription = when (currentRoute) {
-                                "debts" -> tr("Add Debt")
-                                "shopping_lists" -> tr("New Checklist")
-                                "budgets" -> tr("Add")
-                                "dates" -> tr("New reminder")
-                                else -> tr("Add Transaction")
-                            },
-                        )
-                    }
+                        addLabel = when {
+                            currentRoute == "debts" -> tr("Add Debt")
+                            currentRoute == "shopping_lists" && !shoppingDetailOpen -> tr("New Checklist")
+                            currentRoute == "budgets" -> tr("Add")
+                            currentRoute == "dates" -> tr("New reminder")
+                            else -> tr("Add Transaction")
+                        },
+                    )
                 }
             },
         ) { innerPadding ->
@@ -876,6 +882,10 @@ private fun LedgerFlowMainShell(
                         },
                         onOpenPendingRecords = { navigateDrawerRoute("pending") },
                         onOpenCustomize = { navController.navigate("customize_home") },
+                        onQuickAdd = { type ->
+                            addInitialType = type
+                            showAddModal = true
+                        },
                         onOpenAccountDetail = { id ->
                             openAccountDetailId = id
                             navigateDrawerRoute("accounts")

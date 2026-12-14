@@ -38,7 +38,7 @@ import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
+import com.ledgerflow.app.ui.components.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -82,7 +82,7 @@ import com.ledgerflow.app.ui.theme.SlateTint
 import com.ledgerflow.app.ui.theme.SurfaceCard
 
 private val categoryColorChoices = listOf(
-    "#059669",
+    "#0D6E50",
     "#10B981",
     "#0284C7",
     "#D97706",
@@ -160,7 +160,7 @@ fun CategoryEditorBottomSheet(
         mutableStateOf(editingCategory?.iconKey ?: seedParent?.iconKey ?: "category")
     }
     var colorHex by remember(editingCategory, seedParent) {
-        mutableStateOf(editingCategory?.colorHex ?: seedParent?.colorHex ?: "#059669")
+        mutableStateOf(editingCategory?.colorHex ?: seedParent?.colorHex ?: "#0D6E50")
     }
     var description by remember(editingCategory) {
         mutableStateOf(editingCategory?.description.orEmpty())
@@ -285,7 +285,6 @@ fun CategoryEditorBottomSheet(
             Surface(
                 shape = RoundedCornerShape(12.dp),
                 color = SlateTint,
-                border = BorderStroke(1.dp, BorderSubtle),
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(modifier = Modifier.fillMaxWidth()) {
@@ -578,7 +577,6 @@ fun CategoryDeleteSafeguardSheet(
                 Surface(
                     shape = RoundedCornerShape(12.dp),
                     color = SlateTint,
-                    border = BorderStroke(1.dp, BorderSubtle),
                 ) {
                     Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(tr("Subcategories (%s)", impact.totalDescendantsCount), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = SlateInk)
@@ -631,7 +629,6 @@ fun CategoryDeleteSafeguardSheet(
                 Surface(
                     shape = RoundedCornerShape(12.dp),
                     color = SlateTint,
-                    border = BorderStroke(1.dp, BorderSubtle),
                 ) {
                     Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(tr("Transactions & Linked Items"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = SlateInk)

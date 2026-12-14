@@ -1,5 +1,12 @@
 package com.ledgerflow.app.ui.components
 
+import androidx.compose.material.icons.outlined.Lightbulb
+import androidx.compose.material.icons.outlined.AutoGraph
+import androidx.compose.material.icons.automirrored.outlined.TrendingDown
+import androidx.compose.material.icons.outlined.Event
+import androidx.compose.material.icons.outlined.DonutLarge
+import androidx.compose.material.icons.outlined.Flag
+import androidx.compose.material.icons.outlined.Speed
 import com.ledgerflow.app.i18n.I18n
 import android.content.Context
 import android.view.accessibility.AccessibilityManager
@@ -110,6 +117,25 @@ fun storyColors(tone: StoryTone): Pair<Long, Long> = when (tone) {
 
 private fun shortDate(date: LocalDate): String = date.format(DateTimeFormatter.ofPattern("d MMM", I18n.dateLocale()))
 
+/** One calm colour per tone for the round previews; the full-screen story keeps its gradients. */
+@Composable
+private fun storyAccent(tone: StoryTone): Color = when (tone) {
+    StoryTone.GOOD -> EmeraldPrimary
+    StoryTone.WATCH -> com.ledgerflow.app.ui.theme.AmberWarn
+    StoryTone.BAD -> com.ledgerflow.app.ui.theme.RoseOutflow
+    StoryTone.INFO -> com.ledgerflow.app.ui.theme.LedgerThemeColors.indigoStrong
+}
+
+private fun storyIcon(kind: com.ledgerflow.app.domain.StoryKind): androidx.compose.ui.graphics.vector.ImageVector = when (kind) {
+    com.ledgerflow.app.domain.StoryKind.LEARNING -> androidx.compose.material.icons.Icons.Outlined.Lightbulb
+    com.ledgerflow.app.domain.StoryKind.MONTH_END -> androidx.compose.material.icons.Icons.Outlined.AutoGraph
+    com.ledgerflow.app.domain.StoryKind.TIGHT_DAY -> androidx.compose.material.icons.Icons.AutoMirrored.Outlined.TrendingDown
+    com.ledgerflow.app.domain.StoryKind.COMING_UP -> androidx.compose.material.icons.Icons.Outlined.Event
+    com.ledgerflow.app.domain.StoryKind.BUDGET -> androidx.compose.material.icons.Icons.Outlined.DonutLarge
+    com.ledgerflow.app.domain.StoryKind.GOAL -> androidx.compose.material.icons.Icons.Outlined.Flag
+    com.ledgerflow.app.domain.StoryKind.PACE -> androidx.compose.material.icons.Icons.Outlined.Speed
+}
+
 /** Round previews across the top of Home; a bright ring marks one not opened today. */
 @Composable
 fun StoryCircles(stories: List<Story>, seen: Set<String>, today: LocalDate, voice: NudgeVoice, onOpen: (Int) -> Unit) {
@@ -125,26 +151,17 @@ fun StoryCircles(stories: List<Story>, seen: Set<String>, today: LocalDate, voic
                     .semantics { contentDescription = "$label. ${story.headline}" },
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
+                val accent = storyAccent(story.tone)
                 Box(
                     modifier = Modifier
-                        .size(64.dp)
-                        .border(
-                            BorderStroke(
-                                if (fresh) 2.5.dp else 1.5.dp,
-                                if (fresh) {
-                                    Brush.sweepGradient(listOf(EmeraldPrimary, Color(0xFFF59E0B), Color(0xFFE11D48), EmeraldPrimary))
-                                } else {
-                                    Brush.linearGradient(listOf(SlateTint, SlateTint))
-                                },
-                            ),
-                            CircleShape,
-                        )
-                        .padding(5.dp)
+                        .size(62.dp)
+                        .border(BorderStroke(2.dp, if (fresh) EmeraldPrimary else SlateTint), CircleShape)
+                        .padding(4.dp)
                         .clip(CircleShape)
-                        .background(Brush.linearGradient(listOf(Color(from), Color(to)))),
+                        .background(accent.copy(alpha = if (com.ledgerflow.app.ui.theme.LedgerThemeColors.isDark) 0.22f else 0.12f)),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(story.emoji, fontSize = 24.sp)
+                    androidx.compose.material3.Icon(storyIcon(story.kind), contentDescription = null, tint = accent, modifier = Modifier.size(24.dp))
                 }
                 Spacer(Modifier.height(4.dp))
                 Text(

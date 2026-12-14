@@ -1,14 +1,18 @@
 {
-  "versionCode": 25,
-  "versionName": "2.4.0",
+  "versionCode": 26,
+  "versionName": "2.5.0",
   "minSupportedVersionCode": 1,
-  "releasedAt": "2026-12-06T20:34:13+05:30",
-  "apkUrl": "https://github.com/itripathiharsh/PennyMere/releases/download/v2.4.0/PennyMere-v2.4.0.apk",
-  "apkSizeBytes": 7691518,
-  "sha256": "903212f18c2ece82b099d6d190db999f457f7082778cf2168fc32dbca73a8e1e",
+  "releasedAt": "2026-12-14T23:44:42+05:30",
+  "apkUrl": "https://github.com/itripathiharsh/PennyMere/releases/download/v2.5.0/PennyMere-v2.5.0.apk",
+  "apkSizeBytes": 7724286,
+  "sha256": "a8f812dce0176bfc1f5c83c709eff8f376deaedaabb52112d83a9ac5dba407b3",
   "signingCertSha256": "40413065bb787030d0bdc97f3afda5c9e3017b2adb5ec07fc502e376defb02a0",
   "releaseNotes": [
-    "Settings > Privacy and security has a new switch, Share anonymous usage count. Once a day the app sends its version, language and Android version with a random id, so we know how many people use PennyMere. It never includes your name, email, money or records, and you can turn it off at any time."
+    "A fresh new look across the whole app: cleaner cards, softer colors, bigger amounts and smoother tabs, in light and dark themes.",
+    "New bottom bar with a round + button that no longer covers your amounts. It adds whatever fits the screen you are on.",
+    "Home now opens with your net worth, quick buttons for Expense, Income, Transfer and Accounts, and this month at a glance. If you arranged Home yourself, your order is kept.",
+    "Spending now shows in normal text color and only money coming in is green, so lists are easier to read.",
+    "Analytics is now called Insights."
   ],
   "mandatory": false
 }

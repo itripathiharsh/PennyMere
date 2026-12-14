@@ -19,6 +19,7 @@ import androidx.compose.material.icons.outlined.NorthEast
 import kotlin.math.roundToInt
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.ui.zIndex
@@ -103,7 +104,9 @@ internal fun AccountCarousel(
     onAddAccount: () -> Unit,
     onSwapAccounts: (String, String) -> Unit = { _, _ -> },
 ) {
-    val listState = rememberLazyListState()
+    // Accounts load a moment after the first frame. A fresh state then keeps the row on the first account;
+    // the old one would stay anchored to the "Add account" tile that was alone on screen.
+    val listState = key(accounts.isEmpty()) { rememberLazyListState() }
     val gap = 8.dp
     val density = androidx.compose.ui.platform.LocalDensity.current
     val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current

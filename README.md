@@ -23,7 +23,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/assets/screens/home.jpg" width="200" alt="Home screen with net worth and payments to review">
+  <img src="docs/assets/screens/home.jpg" width="200" alt="Home screen with net worth, quick actions and accounts">
   <img src="docs/assets/screens/forecast.jpg" width="200" alt="Forecast of where the month is heading">
   <img src="docs/assets/screens/spending.jpg" width="200" alt="Spending by category">
   <img src="docs/assets/screens/split.jpg" width="200" alt="Splitting a bill with friends">

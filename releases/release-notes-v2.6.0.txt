@@ -1,0 +1,2 @@
+PennyMere now has its own app ID (com.pennymere.app), so stores and links can no longer send you to a different app with the old name.
+Coming from an older PennyMere or LedgerFlow? This installs as a new app. In the old app open Settings, Back up everything (or Automatic backup), then in the new app tap Restore a backup file on the first screen. When your records show up, uninstall the old app.

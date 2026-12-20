@@ -51,7 +51,7 @@ Configure optional overrides in `android/local.properties` (ignored by Git) or v
 ```properties
 SUPABASE_URL=https://rzlenoldloktswymuooz.supabase.co
 SUPABASE_PUBLISHABLE_KEY=<your-publishable-key>
-UPDATE_MANIFEST_URL=https://github.com/itripathiharsh/LedgerFlow/releases/latest/download/update-manifest.json
+UPDATE_MANIFEST_URL=https://github.com/itripathiharsh/PennyMere/releases/latest/download/pennymere-update.json
 EXPECTED_SIGNING_CERT_SHA256=40413065bb787030d0bdc97f3afda5c9e3017b2adb5ec07fc502e376defb02a0
 ADMOB_APP_ID=<your-admob-app-id>
 ADMOB_BANNER_UNIT_ID=<your-admob-banner-unit-id>

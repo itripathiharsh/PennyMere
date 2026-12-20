@@ -49,7 +49,7 @@ step_release() {
   if [ -z "$aapt2" ]; then echo "verify: aapt2 not found (set ANDROID_HOME); skipping the APK identity check."; return 0; fi
   local badging
   badging="$("$aapt2" dump badging "$apk")"
-  echo "$badging" | grep -q "^package: name='com.ledgerflow.app' " || { echo "Wrong package id"; exit 1; }
+  echo "$badging" | grep -q "^package: name='com.pennymere.app' " || { echo "Wrong package id"; exit 1; }
   if echo "$badging" | grep -q "application-debuggable"; then echo "Release APK is debuggable"; exit 1; fi
 }
 

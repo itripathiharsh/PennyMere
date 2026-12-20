@@ -48,7 +48,7 @@ function Step-Release {
     $aapt2 = if ($sdk) { Get-ChildItem "$sdk/build-tools/*/aapt2*" -ErrorAction SilentlyContinue | Sort-Object FullName | Select-Object -Last 1 }
     if (-not $aapt2) { Write-Host 'verify: aapt2 not found (set ANDROID_HOME); skipping the APK identity check.'; return }
     $badging = & $aapt2.FullName dump badging $apk.FullName
-    if (-not ($badging -match "^package: name='com.ledgerflow.app' ")) { throw 'Wrong package id' }
+    if (-not ($badging -match "^package: name='com.pennymere.app' ")) { throw 'Wrong package id' }
     if ($badging -match 'application-debuggable') { throw 'Release APK is debuggable' }
 }
 

@@ -9,10 +9,10 @@
 
   Output goes to releases\dist\v<version>\ (ignored by git):
     PennyMere-v<version>.apk    the signed APK to attach to the GitHub Release
-    update-manifest.json        attach to the same Release, and copy to the repository root for the `main` feed
+    pennymere-update.json        attach to the same Release, and copy to the repository root for the `main` feed
     README-details.txt          the figures the README download table needs
 
-  Pass -ApplyToWorkingTree to also rewrite update-manifest.json and README.md in the checked-out branch.
+  Pass -ApplyToWorkingTree to also rewrite pennymere-update.json and README.md in the checked-out branch.
   Do that on `develop` (never on the locked `release` branch), then commit. See WORKFLOW.md.
 #>
 param(
@@ -25,7 +25,7 @@ param(
     # Installed apps only accept updates signed with this certificate. Default: the pin inside build.gradle.kts.
     [string]$ExpectedCertSha256 = '',
     [switch]$ApplyToWorkingTree,
-    # Allows a version that is not newer than the one in update-manifest.json (a rebuild, a test run).
+    # Allows a version that is not newer than the one in pennymere-update.json (a rebuild, a test run).
     [switch]$AllowSameVersion
 )
 
@@ -62,7 +62,7 @@ if ($badging -notmatch "name='([^']+)' versionCode='(\d+)' versionName='([^']+)'
 $packageName = $Matches[1]
 $versionCode = [int]$Matches[2]
 $versionName = $Matches[3]
-if ($packageName -ne 'com.ledgerflow.app') { throw "Package is '$packageName', expected com.ledgerflow.app (is this the dev build?)." }
+if ($packageName -ne 'com.pennymere.app') { throw "Package is '$packageName', expected com.pennymere.app (is this the dev build?)." }
 if ($versionName -match '-dev') { throw "Version '$versionName' is a dev build." }
 if ($dump | Select-String 'application-debuggable') { throw 'The APK is debuggable. Build assembleDirectRelease.' }
 
@@ -81,11 +81,11 @@ try {
 finally { $zip.Dispose() }
 if (-not $pinFound) { throw 'The expected certificate pin is not inside the APK. A stray EXPECTED_SIGNING_CERT_SHA256 in local.properties or the environment may have been baked in.' }
 
-$manifestPath = Join-Path $root 'update-manifest.json'
+$manifestPath = Join-Path $root 'pennymere-update.json'
 if ((Test-Path $manifestPath) -and -not $AllowSameVersion) {
     $current = [System.IO.File]::ReadAllText($manifestPath, $utf8) | ConvertFrom-Json
     if ($versionCode -le [int]$current.versionCode) {
-        throw "versionCode $versionCode is not newer than update-manifest.json ($($current.versionCode)). Bump it, or pass -AllowSameVersion."
+        throw "versionCode $versionCode is not newer than pennymere-update.json ($($current.versionCode)). Bump it, or pass -AllowSameVersion."
     }
 }
 
@@ -141,7 +141,7 @@ $manifest = [ordered]@{
     mandatory               = $false
 }
 $manifestText = (($manifest | ConvertTo-Json -Depth 4) + "`n")
-[System.IO.File]::WriteAllText((Join-Path $distDir 'update-manifest.json'), $manifestText, $utf8)
+[System.IO.File]::WriteAllText((Join-Path $distDir 'pennymere-update.json'), $manifestText, $utf8)
 
 $mib = ($size / 1MB).ToString('0.00', [cultureinfo]::InvariantCulture)
 $bytes = $size.ToString('N0', [cultureinfo]::InvariantCulture)
@@ -169,6 +169,7 @@ if ($ApplyToWorkingTree) {
         @('(\| Version \| )`[^`]+` \(`versionCode: \d+`\)', "`${1}``$versionName`` (``versionCode: $versionCode``)"),
         @('(\| APK File Size \| )[^|]+\|', "`${1}``$bytes`` bytes (~``$mib MiB``) |"),
         @('(\| APK SHA-256 \| )`[0-9a-f]+`', "`${1}``$sha``"),
+        @('(\| App ID \| )`[^`]+`', "`${1}``$packageName``"),
         @('(# Expected: )[0-9a-f]+', "`${1}$sha")
     )
     foreach ($rule in $rules) {
@@ -184,9 +185,10 @@ Write-Host "Size     : $bytes bytes"
 Write-Host "SHA-256  : $sha"
 Write-Host "Cert     : $cert"
 Write-Host "Output   : $distDir"
-if ($ApplyToWorkingTree) { Write-Host 'Updated  : update-manifest.json and README.md in the working tree (commit them on develop)' }
+if ($ApplyToWorkingTree) { Write-Host 'Updated  : pennymere-update.json and README.md in the working tree (commit them on develop)' }
 Write-Host ''
 Write-Host 'Next (details in WORKFLOW.md):'
-Write-Host "  1. Create GitHub release v$versionName and attach $apkName and update-manifest.json from the output folder."
-Write-Host '  2. Only after the upload: put the same update-manifest.json on the `main` branch (the fallback feed that installed apps read).'
+Write-Host "  1. Create GitHub release v$versionName and attach $apkName and pennymere-update.json from the output folder."
+Write-Host '     Do NOT attach an update-manifest.json: old com.ledgerflow.app installs read that name and would fail to update.'
+Write-Host '  2. Only after the upload: put the same pennymere-update.json on the `main` branch (the fallback feed that installed apps read).'
 Write-Host '  3. Commit the manifest and README on develop, then fast-forward `release` and tag.'

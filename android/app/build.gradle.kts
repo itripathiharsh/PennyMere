@@ -24,23 +24,26 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.ledgerflow.app"
+        // Was com.ledgerflow.app up to 2.5.0; another developer owns that id on Google Play. The Kotlin package
+        // (namespace) keeps its old name, which nobody sees. Never change this id again: it is a new app each time.
+        applicationId = "com.pennymere.app"
         minSdk = 26
         targetSdk = 36
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        versionCode = 26
-        versionName = "2.5.0"
+        versionCode = 27
+        versionName = "2.6.0"
 
         val supabaseUrl = propOrDefault("SUPABASE_URL", "https://rzlenoldloktswymuooz.supabase.co")
         val supabaseKey = propOrDefault("SUPABASE_PUBLISHABLE_KEY", "")
         val renderUrl = propOrDefault("RENDER_API_URL", "")
+        // Not update-manifest.json: the old com.ledgerflow.app installs read that, and cannot install this app over themselves.
         val updateManifestUrl = propOrDefault(
             "UPDATE_MANIFEST_URL",
-            "https://github.com/itripathiharsh/LedgerFlow/releases/latest/download/update-manifest.json",
+            "https://github.com/itripathiharsh/PennyMere/releases/latest/download/pennymere-update.json",
         )
         val fallbackManifestUrl = propOrDefault(
             "FALLBACK_UPDATE_MANIFEST_URL",
-            "https://raw.githubusercontent.com/itripathiharsh/LedgerFlow/main/update-manifest.json",
+            "https://raw.githubusercontent.com/itripathiharsh/PennyMere/main/pennymere-update.json",
         )
         val expectedSigningCertSha256 = propOrDefault("EXPECTED_SIGNING_CERT_SHA256", "")
         val admobAppId = propOrDefault("ADMOB_APP_ID", "ca-app-pub-3940256099942544~3347511713")

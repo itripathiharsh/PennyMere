@@ -4,7 +4,16 @@
 |-----------|-------------------------------------------|-------|
 | `release` | Production. What users get. Frozen at v2.2.0. | LOCKED. No direct commits. Only updated by a deliberate release. |
 | `develop` | Day-to-day work and local testing.        | All new work and experiments happen here (or in feature branches off it). |
-| `main`    | Update feed. The installed app falls back to `update-manifest.json` on `main` when the GitHub Release feed cannot be reached. | PROTECTED. Do NOT delete or retire (installed apps hard-code this URL). Its manifest is updated by step 4 of every release. |
+| `main`    | Update feed. The installed app falls back to `pennymere-update.json` on `main` when the GitHub Release feed cannot be reached. | PROTECTED. Do NOT delete or retire (installed apps hard-code this URL). Its manifest is updated by step 4 of every release. |
+
+## Two app IDs, two feeds
+Up to 2.5.0 the app ID was `com.ledgerflow.app`. It is now `com.pennymere.app`, because another developer owns the old ID
+on Google Play. Android treats the two as different apps, so the old one can never update into the new one.
+
+- `pennymere-update.json` is the feed of `com.pennymere.app`. Every release writes it.
+- `update-manifest.json` is the feed of the old installs. It stays at 2.5.0 on `main` for good. Never attach a file with
+  that name to a new GitHub Release, and never update it: the old app would download the new APK and fail to install it.
+- People on the old app move by exporting a full backup, installing the new app, restoring, then removing the old app.
 
 ## Daily work
     git checkout develop
@@ -18,12 +27,12 @@ apps read the manifest, so it must go live only after the APK can be downloaded.
    `releases/release-notes-vX.Y.Z.txt`, commit, then `android/gradlew.bat assembleDirectRelease`.
 2. `powershell releases/sign-release.ps1 -ApplyToWorkingTree` (still on `develop`). It refuses a dirty tree, the dev
    build, a debuggable APK, a version that is not newer than the manifest, and a certificate pin inside the APK that
-   differs from the signing key. It writes the signed APK and `update-manifest.json` to `releases/dist/vX.Y.Z/` and
-   updates `update-manifest.json` and the README download table in the working tree. It never rewrites tracked files on
+   differs from the signing key. It writes the signed APK and `pennymere-update.json` to `releases/dist/vX.Y.Z/` and
+   updates `pennymere-update.json` and the README download table in the working tree. It never rewrites tracked files on
    the `release` branch (it refuses to). Commit those two files on `develop`.
-3. Create the GitHub Release `vX.Y.Z` and attach `PennyMere-vX.Y.Z.apk` and `update-manifest.json`. This is the primary
-   feed (`releases/latest/download/update-manifest.json`).
-4. Only now update the fallback feed on `main`: put the same `update-manifest.json` on the `main` branch, commit and push
+3. Create the GitHub Release `vX.Y.Z` and attach `PennyMere-vX.Y.Z.apk` and `pennymere-update.json`. This is the primary
+   feed (`releases/latest/download/pennymere-update.json`).
+4. Only now update the fallback feed on `main`: put the same `pennymere-update.json` on the `main` branch, commit and push
    (`git checkout main`, copy the file, commit, push, `git checkout develop`). Until this is done, apps that cannot reach
    the GitHub Release feed keep seeing the previous version.
 5. Fast-forward and tag:
@@ -52,10 +61,10 @@ Local git hooks (`.git/hooks/reference-transaction`, `pre-push`) reject any chan
 also enable GitHub branch protection on `release`.
 
 ## Test app vs real app
-- Debug builds install as **LedgerFlow Dev** (`com.ledgerflow.app.dev`, version `x.y.z-dev`) beside the real app, with separate data.
+- Debug builds install as **LedgerFlow Dev** (`com.pennymere.app.dev`, version `x.y.z-dev`) beside the real app, with separate data.
 - The Dev app never self-updates and has **sync off** (it does not use the production Supabase).
   To test sync, create a separate Supabase project and add `DEV_SUPABASE_URL`, `DEV_SUPABASE_PUBLISHABLE_KEY`
   (and optionally `DEV_RENDER_API_URL`) to `android/local.properties`.
 - The installed real app updates only from the latest GitHub Release manifest, falling back to
-  `update-manifest.json` on **`main`**. Do not change `main`'s manifest or publish a Release until you mean to ship.
+  `pennymere-update.json` on **`main`**. Do not change `main`'s manifest or publish a Release until you mean to ship.
 - Known: `LedgerInvariantTest.twoPhonesAlwaysEndUpWithTheSameBooks` times out (also on v2.2.0).

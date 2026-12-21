@@ -169,6 +169,7 @@ if ($ApplyToWorkingTree) {
         @('(\| Version \| )`[^`]+` \(`versionCode: \d+`\)', "`${1}``$versionName`` (``versionCode: $versionCode``)"),
         @('(\| APK File Size \| )[^|]+\|', "`${1}``$bytes`` bytes (~``$mib MiB``) |"),
         @('(\| APK SHA-256 \| )`[0-9a-f]+`', "`${1}``$sha``"),
+        @('(\| Signing certificate SHA-256 \| )`[0-9a-f]+`', "`${1}``$ExpectedCertSha256``"),
         @('(\| App ID \| )`[^`]+`', "`${1}``$packageName``"),
         @('(# Expected: )[0-9a-f]+', "`${1}$sha")
     )

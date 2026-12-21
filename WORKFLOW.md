@@ -53,7 +53,9 @@ of the app.
 ## The signing key (single point of failure)
 Installed apps accept updates only from the key whose certificate is pinned in `build.gradle.kts`. If the keystore or its
 password is lost, nobody can update in-app again: users would have to uninstall (losing local-only debts, goals and
-shopping lists) and reinstall. Back it up now: see `audit/fixes/11-updater-security-release.md` (REL-3) for the steps.
+shopping lists) and reinstall. This happened once: `ledgerflow-release.jks` was damaged on 16 Dec 2026 with no copy, so
+2.6.0 (`com.pennymere.app`) is signed with a new key, `D:\dev\keystores\pennymere-release.jks` (certificate
+`f062b5eb…cb218b`). Keep copies of it and its password off this PC. Back it up now: see `audit/fixes/11-updater-security-release.md` (REL-3) for the steps.
 
 ## The lock
 Local git hooks (`.git/hooks/reference-transaction`, `pre-push`) reject any change to

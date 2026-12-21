@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://pennymere.pages.dev"><b>Website</b></a> ·
-  <a href="https://github.com/itripathiharsh/PennyMere/releases/download/v2.5.0/PennyMere-v2.5.0.apk"><b>Download the APK</b></a> ·
+  <a href="https://github.com/itripathiharsh/PennyMere/releases/download/v2.6.0/PennyMere-v2.6.0.apk"><b>Download the APK</b></a> ·
   <a href="#help-and-feedback"><b>Help &amp; feedback</b></a>
 </p>
 
@@ -59,30 +59,30 @@ Most money apps want your bank login or your SMS. PennyMere needs neither. It ke
 
 PennyMere is free, with no account to create. It needs Android 8.0 or newer.
 
-**[Download PennyMere](https://github.com/itripathiharsh/PennyMere/releases/download/v2.5.0/PennyMere-v2.5.0.apk)** (`v2.5.0`), also on the [website](https://pennymere.pages.dev).
+**[Download PennyMere](https://github.com/itripathiharsh/PennyMere/releases/download/v2.6.0/PennyMere-v2.6.0.apk)** (`v2.6.0`), also on the [website](https://pennymere.pages.dev).
 
 1. Open the link on your Android phone and download the APK.
 2. Allow installing apps from your browser when Android asks.
 3. Open PennyMere. New versions arrive inside the app: you'll be asked before anything installs.
 
-Already using LedgerFlow? PennyMere is the same app with a new name. Update from inside the app and everything stays as it was.
+Using LedgerFlow or PennyMere 2.5.0 or older? From 2.6.0 PennyMere installs as a separate app (`com.pennymere.app`), so the old app can't update to it. To move your data: in the old app open **Settings → Back up everything**. Install this one and tap **Restore a backup file** on the first screen. When your records show up, uninstall the old app.
 
 <details>
 <summary>Release details and checksum</summary>
 
 | | |
 | --- | --- |
-| Version | `2.5.0` (`versionCode: 26`) |
-| APK File Size | `7,724,286` bytes (~`7.37 MiB`) |
-| APK SHA-256 | `a8f812dce0176bfc1f5c83c709eff8f376deaedaabb52112d83a9ac5dba407b3` |
-| Signing certificate SHA-256 | `40413065bb787030d0bdc97f3afda5c9e3017b2adb5ec07fc502e376defb02a0` |
-| App ID | `com.ledgerflow.app` |
+| Version | `2.6.0` (`versionCode: 27`) |
+| APK File Size | `7,728,382` bytes (~`7.37 MiB`) |
+| APK SHA-256 | `c8cf2ccc7a3f1972b9bd53eb21eb3dbec7e20abdb26d75532d8786afaba672ef` |
+| Signing certificate SHA-256 | `f062b5ebd21ba38bd19c5c95a9cc3a66c489c1ce14fd0e629513c3cfc4cb218b` |
+| App ID | `com.pennymere.app` |
 
 Every in-app update is checked against this signing certificate and the file's SHA-256 before it installs. To check a download yourself:
 
 ```bash
-sha256sum PennyMere-v2.5.0.apk
-# Expected: a8f812dce0176bfc1f5c83c709eff8f376deaedaabb52112d83a9ac5dba407b3
+sha256sum PennyMere-v2.6.0.apk
+# Expected: c8cf2ccc7a3f1972b9bd53eb21eb3dbec7e20abdb26d75532d8786afaba672ef
 ```
 
 All versions: [Releases](https://github.com/itripathiharsh/PennyMere/releases).

@@ -1,0 +1,15 @@
+{
+  "versionCode": 27,
+  "versionName": "2.6.0",
+  "minSupportedVersionCode": 1,
+  "releasedAt": "2026-12-21T13:09:46+05:30",
+  "apkUrl": "https://github.com/itripathiharsh/PennyMere/releases/download/v2.6.0/PennyMere-v2.6.0.apk",
+  "apkSizeBytes": 7728382,
+  "sha256": "c8cf2ccc7a3f1972b9bd53eb21eb3dbec7e20abdb26d75532d8786afaba672ef",
+  "signingCertSha256": "f062b5ebd21ba38bd19c5c95a9cc3a66c489c1ce14fd0e629513c3cfc4cb218b",
+  "releaseNotes": [
+    "PennyMere now has its own app ID (com.pennymere.app), so stores and links can no longer send you to a different app with the old name.",
+    "Coming from an older PennyMere or LedgerFlow? This installs as a new app. In the old app open Settings, Back up everything (or Automatic backup), then in the new app tap Restore a backup file on the first screen. When your records show up, uninstall the old app."
+  ],
+  "mandatory": false
+}

@@ -16,7 +16,7 @@
   Do that on `develop` (never on the locked `release` branch), then commit. See WORKFLOW.md.
 #>
 param(
-    [string]$Keystore = 'D:\dev\keystores\ledgerflow-release.jks',
+    [string]$Keystore = 'D:\dev\keystores\pennymere-release.jks',
     [string]$KeyAlias = '',
     # Optional apksigner password source: "file:D:\path\to\file" or "env:NAME". Omit to be prompted.
     # A plain "pass:" value is refused because it would show up in the process list.

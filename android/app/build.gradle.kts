@@ -64,7 +64,7 @@ android {
         release {
             val releaseCert = propOrDefault(
                 "EXPECTED_SIGNING_CERT_SHA256",
-                "40413065bb787030d0bdc97f3afda5c9e3017b2adb5ec07fc502e376defb02a0",
+                "f062b5ebd21ba38bd19c5c95a9cc3a66c489c1ce14fd0e629513c3cfc4cb218b",
             )
             buildConfigField("String", "EXPECTED_SIGNING_CERT_SHA256", "\"$releaseCert\"")
             // Ads are never part of a release: no unit id is compiled in (also enforced in AdMobGate).

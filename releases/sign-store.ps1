@@ -10,7 +10,7 @@
   Output: releases\dist\v<version>-store\PennyMere-v<version>-store.apk (ignored by git).
 #>
 param(
-    [string]$Keystore = 'D:\dev\keystores\ledgerflow-release.jks',
+    [string]$Keystore = 'D:\dev\keystores\pennymere-release.jks',
     [string]$BuildTools = 'D:\dev\android-sdk\build-tools\36.0.0'
 )
 
